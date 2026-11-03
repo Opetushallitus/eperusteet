@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -57,6 +58,11 @@ public class ScheduledConfiguration implements SchedulingConfigurer {
         tasks = tasks.stream()
                 .sorted(Comparator.comparing(ScheduledTask::getPriority).reversed())
                 .collect(Collectors.toList());
+    }
+
+    @PreDestroy
+    public void shutdownScheduler() {
+        scheduler.shutdown();
     }
 
     @Override
