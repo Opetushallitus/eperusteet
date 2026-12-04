@@ -14,6 +14,7 @@ import fi.vm.sade.eperusteet.dto.perusteprojekti.PerusteprojektiLuontiDto;
 import fi.vm.sade.eperusteet.dto.util.LokalisoituTekstiDto;
 import fi.vm.sade.eperusteet.repository.PerusteRepository;
 import fi.vm.sade.eperusteet.service.JulkaisutService;
+import fi.vm.sade.eperusteet.service.MaaraysService;
 import fi.vm.sade.eperusteet.service.PerusteService;
 import fi.vm.sade.eperusteet.service.PerusteprojektiService;
 import fi.vm.sade.eperusteet.service.test.AbstractDockerIntegrationTest;
@@ -23,6 +24,9 @@ import org.junit.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.domain.Page;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -31,6 +35,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Date;
 import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.function.Consumer;
@@ -57,6 +62,9 @@ public class MaaraysControllerIT extends AbstractDockerIntegrationTest {
 
     @Autowired
     private JulkaisutService julkaisutService;
+
+    @Autowired
+    private MaaraysService maaraysService;
 
     @Autowired
     private PerusteprojektiTestUtils perusteprojektiTestUtils;
@@ -95,8 +103,49 @@ public class MaaraysControllerIT extends AbstractDockerIntegrationTest {
     }
 
     private Page<MaaraysDto> fetchMaarayksetById(Long id) {
+        return fetchMaarayksetById(id, false, "peruste1");
+    }
+
+    @Test
+    public void testEnsijulkaisussaKorvattuLuonnosPoistetaanYksityisena() throws ExecutionException, InterruptedException {
+        PerusteDto peruste = creatPerusteJaJulkaise("muutosmaarays", projekti -> {
+            projekti.setKoulutustyyppi(KoulutusTyyppi.ESIOPETUS.toString());
+            projekti.setMaarays(MaaraysDto.builder()
+                    .nimi(LokalisoituTekstiDto.of(Kieli.FI, "alkuperainen"))
+                    .tyyppi(MaaraysTyyppi.PERUSTE)
+                    .tila(MaaraysTila.LUONNOS)
+                    .liittyyTyyppi(MaaraysLiittyyTyyppi.EI_LIITY)
+                    .liitteet(new HashMap<>())
+                    .asiasanat(Map.of(Kieli.FI, new MaaraysAsiasanaDto()))
+                    .build());
+        }, julkaisu -> {
+            MaaraysDto alkuperainen = maaraysService.getPerusteenMaarays(julkaisu.getPeruste().getId());
+            MaaraysDto muutosmaarays = MaaraysDto.builder()
+                    .nimi(LokalisoituTekstiDto.of(Kieli.FI, "muutos"))
+                    .tyyppi(MaaraysTyyppi.PERUSTE)
+                    .tila(MaaraysTila.LUONNOS)
+                    .liittyyTyyppi(MaaraysLiittyyTyyppi.MUUTTAA)
+                    .peruste(alkuperainen.getPeruste())
+                    .liitteet(new HashMap<>())
+                    .asiasanat(Map.of(Kieli.FI, new MaaraysAsiasanaDto()))
+                    .build();
+            julkaisu.setMuutosmaarays(maaraysService.addMaarays(muutosmaarays));
+        });
+
+        assertThat(maaraysService.getPerusteenJulkaistutMuutosmaaraykset(peruste.getId())).hasSize(1);
+        Page<MaaraysDto> poistetut = fetchMaarayksetById(null, true, "alkuperainen");
+        assertThat(poistetut.getContent()).hasSize(1);
+        Long poistettuId = poistetut.getContent().get(0).getId();
+        assertThat(maaraysService.getMaarays(poistettuId).getTila()).isEqualTo(MaaraysTila.POISTETTU);
+
+        SecurityContextHolder.getContext().setAuthentication(new AnonymousAuthenticationToken(
+                "test", "anonymousUser", AuthorityUtils.createAuthorityList("ROLE_ANONYMOUS")));
+        assertThat(maaraysService.getMaarays(poistettuId)).isNull();
+    }
+
+    private Page<MaaraysDto> fetchMaarayksetById(Long id, boolean poistettu, String nimi) {
         return  maaraysController.getMaaraykset(
-                "",
+                nimi,
                 "fi",
                 null,
                 null,
@@ -106,6 +155,7 @@ public class MaaraysControllerIT extends AbstractDockerIntegrationTest {
                 false,
                 false,
                 false,
+                poistettu,
                 0,
                 10,
                 "nimi",
@@ -113,15 +163,22 @@ public class MaaraysControllerIT extends AbstractDockerIntegrationTest {
     }
 
     private PerusteDto creatPerusteJaJulkaise(String nimi, Consumer<PerusteprojektiLuontiDto> withPerusteprojekti) throws ExecutionException, InterruptedException {
+        return creatPerusteJaJulkaise(nimi, withPerusteprojekti, julkaisu -> {});
+    }
+
+    private PerusteDto creatPerusteJaJulkaise(String nimi, Consumer<PerusteprojektiLuontiDto> withPerusteprojekti,
+                                            Consumer<JulkaisuBaseDto> withJulkaisu) throws ExecutionException, InterruptedException {
         startNewTransaction();
         PerusteprojektiDto projektiDto = perusteprojektiTestUtils.createPerusteprojekti(withPerusteprojekti);
         PerusteDto peruste = perusteService.get(projektiDto.getPeruste().getIdLong());
         peruste.setVoimassaoloAlkaa(new Date(1496437200000L));
         peruste.setNimi(TestUtils.lt(nimi));
         peruste = perusteService.update(peruste.getId(), peruste);
+        JulkaisuBaseDto julkaisu = createJulkaisu(peruste);
+        withJulkaisu.accept(julkaisu);
         endTransaction();
 
-        CompletableFuture<Void> asyncResult = julkaisutService.teeJulkaisu(perusteRepository.findOne(peruste.getId()).getPerusteprojekti().getId(), createJulkaisu(peruste));
+        CompletableFuture<Void> asyncResult = julkaisutService.teeJulkaisu(perusteRepository.findOne(peruste.getId()).getPerusteprojekti().getId(), julkaisu);
         asyncResult.get();
 
         return peruste;

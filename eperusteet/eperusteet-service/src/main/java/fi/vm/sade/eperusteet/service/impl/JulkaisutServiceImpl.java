@@ -386,7 +386,6 @@ public class JulkaisutServiceImpl implements JulkaisutService {
     }
 
     private void lisaaMaaraysKokoelmaan(JulkaisuBaseDto julkaisuBaseDto, Peruste peruste, JulkaistuPeruste julkaisu) {
-        paivitaMaarayskokoelmaanPerusteenTiedot(peruste.getId());
         MaaraysDto maarays = maaraysService.getPerusteenMaarays(peruste.getId());
 
         if (julkaisuBaseDto.getMuutosmaarays() != null) {
@@ -408,6 +407,7 @@ public class JulkaisutServiceImpl implements JulkaisutService {
             julkaisu.setMuutosmaarays(mapper.map(muutosMaaraysDto, Maarays.class));
         }
 
+        paivitaMaarayskokoelmaanPerusteenTiedot(peruste.getId());
         maaraysService.getPerusteenMuutosmaaraykset(peruste.getId()).forEach(muutosmaarays -> {
             muutosmaarays.setTila(MaaraysTila.JULKAISTU);
             maaraysService.updateMaarays(muutosmaarays);

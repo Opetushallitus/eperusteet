@@ -95,7 +95,8 @@ public class MaaraysServiceImpl implements MaaraysService {
                 query.getKieli(),
                 query.getTyyppi(),
                 query.getKoulutustyypit(),
-                query.getTila(),
+                query.getTilat(),
+                !SecurityUtil.isAuthenticated(),
                 query.getMaaraysId(),
                 query.isTuleva(),
                 query.isVoimassa(),
@@ -111,29 +112,29 @@ public class MaaraysServiceImpl implements MaaraysService {
 
     @Override
     public MaaraysDto getPerusteenMaarays(Long perusteId) {
-        return dtoMapper.map(maaraysRepository.findFirstByPerusteIdAndLiittyyTyyppiOrderByLuotuAsc(perusteId, MaaraysLiittyyTyyppi.EI_LIITY), MaaraysDto.class);
+        return dtoMapper.map(maaraysRepository.findFirstByPerusteIdAndLiittyyTyyppiAndTilaNotOrderByLuotuAsc(perusteId, MaaraysLiittyyTyyppi.EI_LIITY, MaaraysTila.POISTETTU), MaaraysDto.class);
     }
 
     @Override
     public List<MaaraysDto> getPerusteenMuutosmaaraykset(Long perusteId) {
-        return dtoMapper.mapAsList(maaraysRepository.findByPerusteIdAndLiittyyTyyppiIn(perusteId, Arrays.asList(MaaraysLiittyyTyyppi.MUUTTAA, MaaraysLiittyyTyyppi.KORVAA)), MaaraysDto.class);
+        return dtoMapper.mapAsList(maaraysRepository.findByPerusteIdAndLiittyyTyyppiInAndTilaNot(perusteId, Arrays.asList(MaaraysLiittyyTyyppi.MUUTTAA, MaaraysLiittyyTyyppi.KORVAA), MaaraysTila.POISTETTU), MaaraysDto.class);
     }
 
     @Override
     public <T> List<T> getMaaraykset(Class<T> clazz) {
-        return dtoMapper.mapAsList(maaraysRepository.findAll(), clazz);
+        return dtoMapper.mapAsList(maaraysRepository.findByTilaNot(MaaraysTila.POISTETTU), clazz);
     }
 
     @Override
     public MaaraysDto getMaarays(Long id) {
         Maarays maarays = maaraysRepository.findById(id).orElseThrow();
-        MaaraysDto maaraysDto = dtoMapper.map(maaraysRepository.findById(id).orElse(null), MaaraysDto.class);
+        MaaraysDto maaraysDto = dtoMapper.map(maarays, MaaraysDto.class);
 
         if (SecurityUtil.isAuthenticated() && maarays.getMuokkaaja() != null) {
             maaraysDto.setMuokkaajaKayttaja(kayttajanTietoService.hae(maarays.getMuokkaaja()));
         }
 
-        if (!SecurityUtil.isAuthenticated() && !maarays.getTila().equals(MaaraysTila.JULKAISTU)) {
+        if (!SecurityUtil.isAuthenticated() && !maarays.isJulkinen()) {
             return null;
         }
 
@@ -149,7 +150,7 @@ public class MaaraysServiceImpl implements MaaraysService {
     @Cacheable("maarayskokoelma_asiasanat")
     public Map<Kieli, List<String>> getAsiasanat() {
         Map<Kieli, List<String>> asiasanat = new HashMap<>();
-        List<MaaraysAsiasanatFetch> asiasanatList = maaraysAsiasanaRepository.findAllBy();
+        List<MaaraysAsiasanatFetch> asiasanatList = maaraysAsiasanaRepository.findByTilaNot(MaaraysTila.POISTETTU);
 
         asiasanatList.forEach(asiasanaFetch -> {
             asiasanaFetch.getAsiasanat().keySet().forEach(kieli -> {
@@ -177,17 +178,16 @@ public class MaaraysServiceImpl implements MaaraysService {
     @Override
     @CacheEvict(value="maarayskokoelma_asiasanat", allEntries = true)
     public MaaraysDto updateMaarays(MaaraysDto maaraysDto) {
-        if (maaraysRepository.findById(maaraysDto.getId()).orElse(null) == null) {
-            throw new BusinessRuleViolationException("maaraysta-ei-loydy");
-        }
+        Maarays vanhaMaarays = maaraysRepository.findById(maaraysDto.getId())
+                .orElseThrow(() -> new BusinessRuleViolationException("maaraysta-ei-loydy"));
 
         updateLiitteet(maaraysDto);
         addLiitteet(maaraysDto);
         deleteLiitteet(maaraysDto);
 
-        return dtoMapper.map(
-                maaraysRepository.save(dtoMapper.map(maaraysDto, Maarays.class)),
-                MaaraysDto.class);
+        Maarays maarays = dtoMapper.map(maaraysDto, Maarays.class);
+        maarays.setJulkaistuEnnenPoistoa(vanhaMaarays.isJulkaistuEnnenPoistoa());
+        return dtoMapper.map(maaraysRepository.save(maarays), MaaraysDto.class);
     }
 
     private void updateLiitteet(MaaraysDto maaraysDto) {
@@ -228,22 +228,28 @@ public class MaaraysServiceImpl implements MaaraysService {
     @Override
     @CacheEvict(value="maarayskokoelma_asiasanat", allEntries = true)
     public void deleteMaarays(Long id, Long perusteId) {
-        if (maaraysRepository.findById(id).orElse(null) == null) {
-            throw new BusinessRuleViolationException("maaraysta-ei-loydy");
-        }
-
-        Maarays maarays = maaraysRepository.findById(id).orElseThrow();
+        Maarays maarays = maaraysRepository.findById(id)
+                .orElseThrow(() -> new BusinessRuleViolationException("maaraysta-ei-loydy"));
 
         if (!ObjectUtils.isEmpty(julkaisutRepository.findByMuutosmaarays(maarays))) {
             throw new BusinessRuleViolationException("julkaisun-muutosmaaraysta-ei-voi-poistaa");
         }
 
-        maaraysLiiteRepository.deleteAll(maarays.getLiitteet().values().stream()
-                .map(MaaraysKieliLiitteet::getLiitteet)
-                .flatMap(Collection::stream)
-                .collect(Collectors.toList()));
+        maarays.poista();
+    }
 
-        maaraysRepository.deleteById(id);
+    @Override
+    @CacheEvict(value="maarayskokoelma_asiasanat", allEntries = true)
+    public void poistaPerusteenMaaraykset(Long perusteId) {
+        maaraysRepository.findByPerusteIdAndTila(perusteId, MaaraysTila.JULKAISTU).forEach(Maarays::poista);
+    }
+
+    @Override
+    @CacheEvict(value="maarayskokoelma_asiasanat", allEntries = true)
+    public void palautaPerusteenMaaraykset(Long perusteId) {
+        maaraysRepository.findByPerusteIdAndTila(perusteId, MaaraysTila.POISTETTU).stream()
+                .filter(Maarays::isJulkaistuEnnenPoistoa)
+                .forEach(maarays -> maarays.setTila(MaaraysTila.JULKAISTU));
     }
 
     @Override

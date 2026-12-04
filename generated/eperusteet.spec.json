@@ -7710,6 +7710,13 @@
             "type" : "boolean"
           }
         }, {
+          "name" : "poistettu",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
           "name" : "sivu",
           "in" : "query",
           "required" : false,
@@ -18889,7 +18896,7 @@
           },
           "tila" : {
             "type" : "string",
-            "enum" : [ "LUONNOS", "JULKAISTU" ]
+            "enum" : [ "LUONNOS", "JULKAISTU", "POISTETTU" ]
           },
           "koulutustyypit" : {
             "type" : "array",
@@ -18962,7 +18969,7 @@
           },
           "tila" : {
             "type" : "string",
-            "enum" : [ "LUONNOS", "JULKAISTU" ]
+            "enum" : [ "LUONNOS", "JULKAISTU", "POISTETTU" ]
           },
           "voimassaoloAlkaa" : {
             "type" : "string",
