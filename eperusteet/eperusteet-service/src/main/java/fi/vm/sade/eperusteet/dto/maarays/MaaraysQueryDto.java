@@ -10,6 +10,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.domain.Sort;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Data
@@ -27,21 +28,25 @@ public class MaaraysQueryDto {
     private boolean paattynyt;
     private boolean luonnos;
     private boolean julkaistu;
+    private boolean poistettu;
     private Integer sivu = 0;
     private Integer sivukoko = 10;
     private String jarjestysTapa = "nimi";
     private Sort.Direction jarjestys = Sort.Direction.ASC;
 
     @JsonIgnore
-    public MaaraysTila getTila() {
-        if (luonnos && !julkaistu) {
-            return MaaraysTila.LUONNOS;
+    public List<MaaraysTila> getTilat() {
+        boolean eiTilarajausta = !luonnos && !julkaistu && !poistettu;
+        List<MaaraysTila> tilat = new ArrayList<>();
+        if (luonnos || eiTilarajausta) {
+            tilat.add(MaaraysTila.LUONNOS);
         }
-
-        if (julkaistu && !luonnos) {
-            return MaaraysTila.JULKAISTU;
+        if (julkaistu || eiTilarajausta) {
+            tilat.add(MaaraysTila.JULKAISTU);
         }
-
-        return null;
+        if (poistettu) {
+            tilat.add(MaaraysTila.POISTETTU);
+        }
+        return tilat;
     }
 }
