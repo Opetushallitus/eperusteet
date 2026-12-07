@@ -6948,6 +6948,8 @@
                   }, {
                     "$ref" : "#/components/schemas/TaiteenalaDto"
                   }, {
+                    "$ref" : "#/components/schemas/TaiteenalaVaiheDto"
+                  }, {
                     "$ref" : "#/components/schemas/TavoitesisaltoalueDto"
                   }, {
                     "$ref" : "#/components/schemas/TekstiKappaleDto"
@@ -7024,6 +7026,8 @@
                     "$ref" : "#/components/schemas/OsaamiskokonaisuusPaaAlueDto"
                   }, {
                     "$ref" : "#/components/schemas/TaiteenalaDto"
+                  }, {
+                    "$ref" : "#/components/schemas/TaiteenalaVaiheDto"
                   }, {
                     "$ref" : "#/components/schemas/TavoitesisaltoalueDto"
                   }, {
@@ -7138,6 +7142,8 @@
                   }, {
                     "$ref" : "#/components/schemas/TaiteenalaDto"
                   }, {
+                    "$ref" : "#/components/schemas/TaiteenalaVaiheDto"
+                  }, {
                     "$ref" : "#/components/schemas/TavoitesisaltoalueDto"
                   }, {
                     "$ref" : "#/components/schemas/TekstiKappaleDto"
@@ -7214,6 +7220,8 @@
                     "$ref" : "#/components/schemas/OsaamiskokonaisuusPaaAlueDto"
                   }, {
                     "$ref" : "#/components/schemas/TaiteenalaDto"
+                  }, {
+                    "$ref" : "#/components/schemas/TaiteenalaVaiheDto"
                   }, {
                     "$ref" : "#/components/schemas/TavoitesisaltoalueDto"
                   }, {
@@ -12171,6 +12179,8 @@
                   }, {
                     "$ref" : "#/components/schemas/TaiteenalaDto"
                   }, {
+                    "$ref" : "#/components/schemas/TaiteenalaVaiheDto"
+                  }, {
                     "$ref" : "#/components/schemas/TavoitesisaltoalueDto"
                   }, {
                     "$ref" : "#/components/schemas/TekstiKappaleDto"
@@ -12377,6 +12387,8 @@
                   }, {
                     "$ref" : "#/components/schemas/TaiteenalaDto"
                   }, {
+                    "$ref" : "#/components/schemas/TaiteenalaVaiheDto"
+                  }, {
                     "$ref" : "#/components/schemas/TavoitesisaltoalueDto"
                   }, {
                     "$ref" : "#/components/schemas/TekstiKappaleDto"
@@ -12441,6 +12453,8 @@
                     "$ref" : "#/components/schemas/OsaamiskokonaisuusPaaAlueDto"
                   }, {
                     "$ref" : "#/components/schemas/TaiteenalaDto"
+                  }, {
+                    "$ref" : "#/components/schemas/TaiteenalaVaiheDto"
                   }, {
                     "$ref" : "#/components/schemas/TavoitesisaltoalueDto"
                   }, {
@@ -16570,6 +16584,8 @@
             }, {
               "$ref" : "#/components/schemas/TaiteenalaDto"
             }, {
+              "$ref" : "#/components/schemas/TaiteenalaVaiheDto"
+            }, {
               "$ref" : "#/components/schemas/TavoitesisaltoalueDto"
             }, {
               "$ref" : "#/components/schemas/TekstiKappaleDto"
@@ -16618,6 +16634,8 @@
                 "$ref" : "#/components/schemas/OsaamiskokonaisuusPaaAlueDto"
               }, {
                 "$ref" : "#/components/schemas/TaiteenalaDto"
+              }, {
+                "$ref" : "#/components/schemas/TaiteenalaVaiheDto"
               }, {
                 "$ref" : "#/components/schemas/TavoitesisaltoalueDto"
               }, {
@@ -17031,6 +17049,8 @@
             }, {
               "$ref" : "#/components/schemas/TaiteenalaDto"
             }, {
+              "$ref" : "#/components/schemas/TaiteenalaVaiheDto"
+            }, {
               "$ref" : "#/components/schemas/TavoitesisaltoalueDto"
             }, {
               "$ref" : "#/components/schemas/TekstiKappaleDto"
@@ -17060,9 +17080,52 @@
           },
           "laajuusYksikko" : {
             "type" : "string",
-            "enum" : [ "OPINTOVIIKKO", "OSAAMISPISTE", "KURSSI", "OPINTOPISTE" ]
+            "enum" : [ "OPINTOVIIKKO", "OSAAMISPISTE", "KURSSI", "OPINTOPISTE", "TUNTI" ]
           }
         }
+      },
+      "TaiteenalaVaiheDto" : {
+        "type" : "object",
+        "allOf" : [ {
+          "$ref" : "#/components/schemas/Laaja"
+        }, {
+          "type" : "object",
+          "properties" : {
+            "koodi" : {
+              "$ref" : "#/components/schemas/KoodiDto"
+            },
+            "laajuus" : {
+              "type" : "integer",
+              "format" : "int32"
+            },
+            "minimiLaajuus" : {
+              "type" : "integer",
+              "format" : "int32"
+            },
+            "laajuusYksikko" : {
+              "type" : "string",
+              "enum" : [ "OPINTOVIIKKO", "OSAAMISPISTE", "KURSSI", "OPINTOPISTE", "TUNTI" ]
+            },
+            "kuvaus" : {
+              "type" : "object",
+              "additionalProperties" : {
+                "type" : "string"
+              }
+            },
+            "tavoitealueet" : {
+              "type" : "array",
+              "items" : {
+                "$ref" : "#/components/schemas/TavoiteAlueDto"
+              }
+            },
+            "vapaatTekstit" : {
+              "type" : "array",
+              "items" : {
+                "$ref" : "#/components/schemas/KevytTekstiKappaleDto"
+              }
+            }
+          }
+        } ]
       },
       "TaitotasoasteikkoKategoriaDto" : {
         "type" : "object",
@@ -17119,6 +17182,12 @@
           },
           "otsikko" : {
             "$ref" : "#/components/schemas/KoodiDto"
+          },
+          "tavoitteidenJohdanto" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
           },
           "tavoitteet" : {
             "type" : "array",
@@ -17335,6 +17404,8 @@
             }, {
               "$ref" : "#/components/schemas/TaiteenalaDto"
             }, {
+              "$ref" : "#/components/schemas/TaiteenalaVaiheDto"
+            }, {
               "$ref" : "#/components/schemas/TavoitesisaltoalueDto"
             }, {
               "$ref" : "#/components/schemas/TekstiKappaleDto"
@@ -17398,6 +17469,8 @@
             }, {
               "$ref" : "#/components/schemas/TaiteenalaDto"
             }, {
+              "$ref" : "#/components/schemas/TaiteenalaVaiheDto"
+            }, {
               "$ref" : "#/components/schemas/TavoitesisaltoalueDto"
             }, {
               "$ref" : "#/components/schemas/TekstiKappaleDto"
@@ -17446,6 +17519,8 @@
                 "$ref" : "#/components/schemas/OsaamiskokonaisuusPaaAlueDto"
               }, {
                 "$ref" : "#/components/schemas/TaiteenalaDto"
+              }, {
+                "$ref" : "#/components/schemas/TaiteenalaVaiheDto"
               }, {
                 "$ref" : "#/components/schemas/TavoitesisaltoalueDto"
               }, {
@@ -19078,7 +19153,7 @@
           },
           "laajuusYksikko" : {
             "type" : "string",
-            "enum" : [ "OPINTOVIIKKO", "OSAAMISPISTE", "KURSSI", "OPINTOPISTE" ]
+            "enum" : [ "OPINTOVIIKKO", "OSAAMISPISTE", "KURSSI", "OPINTOPISTE", "TUNTI" ]
           },
           "perusteId" : {
             "type" : "integer",
@@ -19086,7 +19161,7 @@
           },
           "toteutus" : {
             "type" : "string",
-            "enum" : [ "YKSINKERTAINEN", "PERUSOPETUS", "LOPS", "AMMATILLINEN", "TPO", "LOPS2019", "VAPAASIVISTYSTYO", "TUTKINTOONVALMENTAVA", "KOTOUTUMISKOULUTUS", "KIELITUTKINTO", "KAANTAJATUTKINTO" ]
+            "enum" : [ "YKSINKERTAINEN", "PERUSOPETUS", "LOPS", "AMMATILLINEN", "TPO", "TPO2026", "LOPS2019", "VAPAASIVISTYSTYO", "TUTKINTOONVALMENTAVA", "KOTOUTUMISKOULUTUS", "KIELITUTKINTO", "KAANTAJATUTKINTO" ]
           },
           "tyyppi" : {
             "type" : "string",
@@ -19226,7 +19301,7 @@
           },
           "type" : {
             "type" : "string",
-            "enum" : [ "root", "tiedot", "viite", "liitteet", "kvliite", "laajaalaiset", "laajaalainen", "oppiaineet", "oppimaarat", "oppiaine", "oppimaara", "lukiooppiaineet_2015", "lukiooppimaarat_2015", "lukiooppiaine_2015", "lukiokurssit", "lukiokurssi", "moduulit", "moduuli", "muodostuminen", "tutkinnonosat", "tutkinnonosa", "tutkinnonosaviite", "osaalue", "osaalueet", "tutkinnon_muodostuminen", "peruste", "lukiorakenne", "aihekokonaisuudet", "opetuksenyleisettavoitteet", "tekstikappale", "taiteenala", "perusopetusoppiaineet", "perusopetusoppiaine", "vuosiluokkakokonaisuus", "vuosiluokkakokonaisuudet", "perusopetuslaajaalaisetosaamiset", "perusopetuslaajaalainenosaaminen", "aipevaihe", "aipekurssi", "aipeoppiaine", "kurssit", "taiteenosa", "termi", "opintokokonaisuus", "tavoitesisaltoalue", "koto_kielitaitotaso", "koto_opinto", "koto_laajaalainenosaaminen", "linkkisivu", "koulutuksenosat", "koulutuksenosa", "laajaalainenosaaminen", "osaamiskokonaisuus", "osaamiskokonaisuus_paa_alue", "aipe_laajaalaisetosaamiset", "aipe_laajaalainenosaaminen", "kaantajataito", "kaantajataitotasoasteikko", "kaantajakielitaito", "kaantajataitotasokuvaus", "kaantajaaihealue", "kaantajatodistusmalli" ]
+            "enum" : [ "root", "tiedot", "viite", "liitteet", "kvliite", "laajaalaiset", "laajaalainen", "oppiaineet", "oppimaarat", "oppiaine", "oppimaara", "lukiooppiaineet_2015", "lukiooppimaarat_2015", "lukiooppiaine_2015", "lukiokurssit", "lukiokurssi", "moduulit", "moduuli", "muodostuminen", "tutkinnonosat", "tutkinnonosa", "tutkinnonosaviite", "osaalue", "osaalueet", "tutkinnon_muodostuminen", "peruste", "lukiorakenne", "aihekokonaisuudet", "opetuksenyleisettavoitteet", "tekstikappale", "taiteenala", "perusopetusoppiaineet", "perusopetusoppiaine", "vuosiluokkakokonaisuus", "vuosiluokkakokonaisuudet", "perusopetuslaajaalaisetosaamiset", "perusopetuslaajaalainenosaaminen", "aipevaihe", "aipekurssi", "aipeoppiaine", "kurssit", "taiteenosa", "taiteenalavaihe", "taiteenala2026", "termi", "opintokokonaisuus", "tavoitesisaltoalue", "koto_kielitaitotaso", "koto_opinto", "koto_laajaalainenosaaminen", "linkkisivu", "koulutuksenosat", "koulutuksenosa", "laajaalainenosaaminen", "osaamiskokonaisuus", "osaamiskokonaisuus_paa_alue", "aipe_laajaalaisetosaamiset", "aipe_laajaalainenosaaminen", "kaantajataito", "kaantajataitotasoasteikko", "kaantajakielitaito", "kaantajataitotasokuvaus", "kaantajaaihealue", "kaantajatodistusmalli" ]
           },
           "koodi" : {
             "$ref" : "#/components/schemas/KoodiDto"
@@ -19530,7 +19605,7 @@
           "toteutus" : {
             "type" : "string",
             "description" : "Perusteen sisäisen rakenteen toteutuksen ilmaiseva sisältö. Esimerkiksi vanhan ja uuden lukion toteutus (LOPS vs LOPS2019).",
-            "enum" : [ "YKSINKERTAINEN", "PERUSOPETUS", "LOPS", "AMMATILLINEN", "TPO", "LOPS2019", "VAPAASIVISTYSTYO", "TUTKINTOONVALMENTAVA", "KOTOUTUMISKOULUTUS", "KIELITUTKINTO", "KAANTAJATUTKINTO" ]
+            "enum" : [ "YKSINKERTAINEN", "PERUSOPETUS", "LOPS", "AMMATILLINEN", "TPO", "TPO2026", "LOPS2019", "VAPAASIVISTYSTYO", "TUTKINTOONVALMENTAVA", "KOTOUTUMISKOULUTUS", "KIELITUTKINTO", "KAANTAJATUTKINTO" ]
           },
           "koulutukset" : {
             "uniqueItems" : true,
@@ -19850,7 +19925,7 @@
           "toteutus" : {
             "type" : "string",
             "description" : "Perusteen sisäisen rakenteen toteutuksen ilmaiseva sisältö. Esimerkiksi vanhan ja uuden lukion toteutus (LOPS vs LOPS2019).",
-            "enum" : [ "YKSINKERTAINEN", "PERUSOPETUS", "LOPS", "AMMATILLINEN", "TPO", "LOPS2019", "VAPAASIVISTYSTYO", "TUTKINTOONVALMENTAVA", "KOTOUTUMISKOULUTUS", "KIELITUTKINTO", "KAANTAJATUTKINTO" ]
+            "enum" : [ "YKSINKERTAINEN", "PERUSOPETUS", "LOPS", "AMMATILLINEN", "TPO", "TPO2026", "LOPS2019", "VAPAASIVISTYSTYO", "TUTKINTOONVALMENTAVA", "KOTOUTUMISKOULUTUS", "KIELITUTKINTO", "KAANTAJATUTKINTO" ]
           },
           "koulutukset" : {
             "uniqueItems" : true,
@@ -20201,7 +20276,7 @@
           },
           "yksikko" : {
             "type" : "string",
-            "enum" : [ "OPINTOVIIKKO", "OSAAMISPISTE", "KURSSI", "OPINTOPISTE" ]
+            "enum" : [ "OPINTOVIIKKO", "OSAAMISPISTE", "KURSSI", "OPINTOPISTE", "TUNTI" ]
           }
         }
       },
@@ -20969,9 +21044,6 @@
       "Part" : {
         "type" : "object",
         "properties" : {
-          "contentType" : {
-            "type" : "string"
-          },
           "name" : {
             "type" : "string"
           },
@@ -20981,6 +21053,9 @@
           },
           "inputStream" : {
             "type" : "object"
+          },
+          "contentType" : {
+            "type" : "string"
           },
           "headerNames" : {
             "type" : "array",
@@ -21845,7 +21920,14 @@
       "PageableObject" : {
         "type" : "object",
         "properties" : {
-          "paged" : {
+          "offset" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "sort" : {
+            "$ref" : "#/components/schemas/SortObject"
+          },
+          "unpaged" : {
             "type" : "boolean"
           },
           "pageNumber" : {
@@ -21856,14 +21938,7 @@
             "type" : "integer",
             "format" : "int32"
           },
-          "offset" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "sort" : {
-            "$ref" : "#/components/schemas/SortObject"
-          },
-          "unpaged" : {
+          "paged" : {
             "type" : "boolean"
           }
         }
@@ -21871,13 +21946,13 @@
       "SortObject" : {
         "type" : "object",
         "properties" : {
-          "sorted" : {
-            "type" : "boolean"
-          },
           "empty" : {
             "type" : "boolean"
           },
           "unsorted" : {
+            "type" : "boolean"
+          },
+          "sorted" : {
             "type" : "boolean"
           }
         }
@@ -21993,7 +22068,7 @@
           },
           "toteutus" : {
             "type" : "string",
-            "enum" : [ "YKSINKERTAINEN", "PERUSOPETUS", "LOPS", "AMMATILLINEN", "TPO", "LOPS2019", "VAPAASIVISTYSTYO", "TUTKINTOONVALMENTAVA", "KOTOUTUMISKOULUTUS", "KIELITUTKINTO", "KAANTAJATUTKINTO" ]
+            "enum" : [ "YKSINKERTAINEN", "PERUSOPETUS", "LOPS", "AMMATILLINEN", "TPO", "TPO2026", "LOPS2019", "VAPAASIVISTYSTYO", "TUTKINTOONVALMENTAVA", "KOTOUTUMISKOULUTUS", "KIELITUTKINTO", "KAANTAJATUTKINTO" ]
           },
           "tyyppi" : {
             "type" : "string",
@@ -22816,7 +22891,7 @@
           "toteutus" : {
             "type" : "string",
             "description" : "Perusteen sisäisen rakenteen toteutuksen ilmaiseva sisältö. Esimerkiksi vanhan ja uuden lukion toteutus (LOPS vs LOPS2019).",
-            "enum" : [ "YKSINKERTAINEN", "PERUSOPETUS", "LOPS", "AMMATILLINEN", "TPO", "LOPS2019", "VAPAASIVISTYSTYO", "TUTKINTOONVALMENTAVA", "KOTOUTUMISKOULUTUS", "KIELITUTKINTO", "KAANTAJATUTKINTO" ]
+            "enum" : [ "YKSINKERTAINEN", "PERUSOPETUS", "LOPS", "AMMATILLINEN", "TPO", "TPO2026", "LOPS2019", "VAPAASIVISTYSTYO", "TUTKINTOONVALMENTAVA", "KOTOUTUMISKOULUTUS", "KIELITUTKINTO", "KAANTAJATUTKINTO" ]
           },
           "koulutukset" : {
             "uniqueItems" : true,
@@ -23339,6 +23414,8 @@
             }, {
               "$ref" : "#/components/schemas/TaiteenalaDto"
             }, {
+              "$ref" : "#/components/schemas/TaiteenalaVaiheDto"
+            }, {
               "$ref" : "#/components/schemas/TavoitesisaltoalueDto"
             }, {
               "$ref" : "#/components/schemas/TekstiKappaleDto"
@@ -23408,6 +23485,8 @@
             }, {
               "$ref" : "#/components/schemas/TaiteenalaDto"
             }, {
+              "$ref" : "#/components/schemas/TaiteenalaVaiheDto"
+            }, {
               "$ref" : "#/components/schemas/TavoitesisaltoalueDto"
             }, {
               "$ref" : "#/components/schemas/TekstiKappaleDto"
@@ -23460,6 +23539,8 @@
               "$ref" : "#/components/schemas/OsaamiskokonaisuusPaaAlueDto"
             }, {
               "$ref" : "#/components/schemas/TaiteenalaDto"
+            }, {
+              "$ref" : "#/components/schemas/TaiteenalaVaiheDto"
             }, {
               "$ref" : "#/components/schemas/TavoitesisaltoalueDto"
             }, {
@@ -23634,6 +23715,8 @@
             }, {
               "$ref" : "#/components/schemas/TaiteenalaDto"
             }, {
+              "$ref" : "#/components/schemas/TaiteenalaVaiheDto"
+            }, {
               "$ref" : "#/components/schemas/TavoitesisaltoalueDto"
             }, {
               "$ref" : "#/components/schemas/TekstiKappaleDto"
@@ -23696,6 +23779,8 @@
             }, {
               "$ref" : "#/components/schemas/TaiteenalaDto"
             }, {
+              "$ref" : "#/components/schemas/TaiteenalaVaiheDto"
+            }, {
               "$ref" : "#/components/schemas/TavoitesisaltoalueDto"
             }, {
               "$ref" : "#/components/schemas/TekstiKappaleDto"
@@ -23748,6 +23833,8 @@
               "$ref" : "#/components/schemas/OsaamiskokonaisuusPaaAlueDto"
             }, {
               "$ref" : "#/components/schemas/TaiteenalaDto"
+            }, {
+              "$ref" : "#/components/schemas/TaiteenalaVaiheDto"
             }, {
               "$ref" : "#/components/schemas/TavoitesisaltoalueDto"
             }, {
@@ -23815,6 +23902,8 @@
             }, {
               "$ref" : "#/components/schemas/TaiteenalaDto"
             }, {
+              "$ref" : "#/components/schemas/TaiteenalaVaiheDto"
+            }, {
               "$ref" : "#/components/schemas/TavoitesisaltoalueDto"
             }, {
               "$ref" : "#/components/schemas/TekstiKappaleDto"
@@ -23871,6 +23960,8 @@
               "$ref" : "#/components/schemas/OsaamiskokonaisuusPaaAlueDto"
             }, {
               "$ref" : "#/components/schemas/TaiteenalaDto"
+            }, {
+              "$ref" : "#/components/schemas/TaiteenalaVaiheDto"
             }, {
               "$ref" : "#/components/schemas/TavoitesisaltoalueDto"
             }, {
@@ -24015,6 +24106,8 @@
             }, {
               "$ref" : "#/components/schemas/TaiteenalaDto"
             }, {
+              "$ref" : "#/components/schemas/TaiteenalaVaiheDto"
+            }, {
               "$ref" : "#/components/schemas/TavoitesisaltoalueDto"
             }, {
               "$ref" : "#/components/schemas/TekstiKappaleDto"
@@ -24073,7 +24166,7 @@
           "toteutus" : {
             "type" : "string",
             "description" : "Perusteen sisäisen rakenteen toteutuksen ilmaiseva sisältö. Esimerkiksi vanhan ja uuden lukion toteutus (LOPS vs LOPS2019).",
-            "enum" : [ "YKSINKERTAINEN", "PERUSOPETUS", "LOPS", "AMMATILLINEN", "TPO", "LOPS2019", "VAPAASIVISTYSTYO", "TUTKINTOONVALMENTAVA", "KOTOUTUMISKOULUTUS", "KIELITUTKINTO", "KAANTAJATUTKINTO" ]
+            "enum" : [ "YKSINKERTAINEN", "PERUSOPETUS", "LOPS", "AMMATILLINEN", "TPO", "TPO2026", "LOPS2019", "VAPAASIVISTYSTYO", "TUTKINTOONVALMENTAVA", "KOTOUTUMISKOULUTUS", "KIELITUTKINTO", "KAANTAJATUTKINTO" ]
           },
           "koulutukset" : {
             "uniqueItems" : true,
@@ -24334,7 +24427,7 @@
           },
           "laajuusYksikko" : {
             "type" : "string",
-            "enum" : [ "OPINTOVIIKKO", "OSAAMISPISTE", "KURSSI", "OPINTOPISTE" ]
+            "enum" : [ "OPINTOVIIKKO", "OSAAMISPISTE", "KURSSI", "OPINTOPISTE", "TUNTI" ]
           },
           "rakenne" : {
             "$ref" : "#/components/schemas/RakenneModuuliDto"
@@ -24376,6 +24469,8 @@
               "$ref" : "#/components/schemas/OsaamiskokonaisuusPaaAlueDto"
             }, {
               "$ref" : "#/components/schemas/TaiteenalaDto"
+            }, {
+              "$ref" : "#/components/schemas/TaiteenalaVaiheDto"
             }, {
               "$ref" : "#/components/schemas/TavoitesisaltoalueDto"
             }, {
@@ -24439,6 +24534,8 @@
               "$ref" : "#/components/schemas/OsaamiskokonaisuusPaaAlueDto"
             }, {
               "$ref" : "#/components/schemas/TaiteenalaDto"
+            }, {
+              "$ref" : "#/components/schemas/TaiteenalaVaiheDto"
             }, {
               "$ref" : "#/components/schemas/TavoitesisaltoalueDto"
             }, {
@@ -24519,6 +24616,8 @@
             }, {
               "$ref" : "#/components/schemas/TaiteenalaDto"
             }, {
+              "$ref" : "#/components/schemas/TaiteenalaVaiheDto"
+            }, {
               "$ref" : "#/components/schemas/TavoitesisaltoalueDto"
             }, {
               "$ref" : "#/components/schemas/TekstiKappaleDto"
@@ -24575,6 +24674,8 @@
               "$ref" : "#/components/schemas/OsaamiskokonaisuusPaaAlueDto"
             }, {
               "$ref" : "#/components/schemas/TaiteenalaDto"
+            }, {
+              "$ref" : "#/components/schemas/TaiteenalaVaiheDto"
             }, {
               "$ref" : "#/components/schemas/TavoitesisaltoalueDto"
             }, {
@@ -24940,7 +25041,7 @@
           "toteutus" : {
             "type" : "string",
             "description" : "Perusteen sisäisen rakenteen toteutuksen ilmaiseva sisältö. Esimerkiksi vanhan ja uuden lukion toteutus (LOPS vs LOPS2019).",
-            "enum" : [ "YKSINKERTAINEN", "PERUSOPETUS", "LOPS", "AMMATILLINEN", "TPO", "LOPS2019", "VAPAASIVISTYSTYO", "TUTKINTOONVALMENTAVA", "KOTOUTUMISKOULUTUS", "KIELITUTKINTO", "KAANTAJATUTKINTO" ]
+            "enum" : [ "YKSINKERTAINEN", "PERUSOPETUS", "LOPS", "AMMATILLINEN", "TPO", "TPO2026", "LOPS2019", "VAPAASIVISTYSTYO", "TUTKINTOONVALMENTAVA", "KOTOUTUMISKOULUTUS", "KIELITUTKINTO", "KAANTAJATUTKINTO" ]
           },
           "koulutukset" : {
             "uniqueItems" : true,
@@ -25605,7 +25706,7 @@
           },
           "kohde" : {
             "type" : "string",
-            "enum" : [ "root", "tiedot", "viite", "liitteet", "kvliite", "laajaalaiset", "laajaalainen", "oppiaineet", "oppimaarat", "oppiaine", "oppimaara", "lukiooppiaineet_2015", "lukiooppimaarat_2015", "lukiooppiaine_2015", "lukiokurssit", "lukiokurssi", "moduulit", "moduuli", "muodostuminen", "tutkinnonosat", "tutkinnonosa", "tutkinnonosaviite", "osaalue", "osaalueet", "tutkinnon_muodostuminen", "peruste", "lukiorakenne", "aihekokonaisuudet", "opetuksenyleisettavoitteet", "tekstikappale", "taiteenala", "perusopetusoppiaineet", "perusopetusoppiaine", "vuosiluokkakokonaisuus", "vuosiluokkakokonaisuudet", "perusopetuslaajaalaisetosaamiset", "perusopetuslaajaalainenosaaminen", "aipevaihe", "aipekurssi", "aipeoppiaine", "kurssit", "taiteenosa", "termi", "opintokokonaisuus", "tavoitesisaltoalue", "koto_kielitaitotaso", "koto_opinto", "koto_laajaalainenosaaminen", "linkkisivu", "koulutuksenosat", "koulutuksenosa", "laajaalainenosaaminen", "osaamiskokonaisuus", "osaamiskokonaisuus_paa_alue", "aipe_laajaalaisetosaamiset", "aipe_laajaalainenosaaminen", "kaantajataito", "kaantajataitotasoasteikko", "kaantajakielitaito", "kaantajataitotasokuvaus", "kaantajaaihealue", "kaantajatodistusmalli" ]
+            "enum" : [ "root", "tiedot", "viite", "liitteet", "kvliite", "laajaalaiset", "laajaalainen", "oppiaineet", "oppimaarat", "oppiaine", "oppimaara", "lukiooppiaineet_2015", "lukiooppimaarat_2015", "lukiooppiaine_2015", "lukiokurssit", "lukiokurssi", "moduulit", "moduuli", "muodostuminen", "tutkinnonosat", "tutkinnonosa", "tutkinnonosaviite", "osaalue", "osaalueet", "tutkinnon_muodostuminen", "peruste", "lukiorakenne", "aihekokonaisuudet", "opetuksenyleisettavoitteet", "tekstikappale", "taiteenala", "perusopetusoppiaineet", "perusopetusoppiaine", "vuosiluokkakokonaisuus", "vuosiluokkakokonaisuudet", "perusopetuslaajaalaisetosaamiset", "perusopetuslaajaalainenosaaminen", "aipevaihe", "aipekurssi", "aipeoppiaine", "kurssit", "taiteenosa", "taiteenalavaihe", "taiteenala2026", "termi", "opintokokonaisuus", "tavoitesisaltoalue", "koto_kielitaitotaso", "koto_opinto", "koto_laajaalainenosaaminen", "linkkisivu", "koulutuksenosat", "koulutuksenosa", "laajaalainenosaaminen", "osaamiskokonaisuus", "osaamiskokonaisuus_paa_alue", "aipe_laajaalaisetosaamiset", "aipe_laajaalainenosaaminen", "kaantajataito", "kaantajataitotasoasteikko", "kaantajakielitaito", "kaantajataitotasokuvaus", "kaantajaaihealue", "kaantajatodistusmalli" ]
           },
           "luotu" : {
             "type" : "string",
@@ -25637,7 +25738,7 @@
         "properties" : {
           "kohde" : {
             "type" : "string",
-            "enum" : [ "root", "tiedot", "viite", "liitteet", "kvliite", "laajaalaiset", "laajaalainen", "oppiaineet", "oppimaarat", "oppiaine", "oppimaara", "lukiooppiaineet_2015", "lukiooppimaarat_2015", "lukiooppiaine_2015", "lukiokurssit", "lukiokurssi", "moduulit", "moduuli", "muodostuminen", "tutkinnonosat", "tutkinnonosa", "tutkinnonosaviite", "osaalue", "osaalueet", "tutkinnon_muodostuminen", "peruste", "lukiorakenne", "aihekokonaisuudet", "opetuksenyleisettavoitteet", "tekstikappale", "taiteenala", "perusopetusoppiaineet", "perusopetusoppiaine", "vuosiluokkakokonaisuus", "vuosiluokkakokonaisuudet", "perusopetuslaajaalaisetosaamiset", "perusopetuslaajaalainenosaaminen", "aipevaihe", "aipekurssi", "aipeoppiaine", "kurssit", "taiteenosa", "termi", "opintokokonaisuus", "tavoitesisaltoalue", "koto_kielitaitotaso", "koto_opinto", "koto_laajaalainenosaaminen", "linkkisivu", "koulutuksenosat", "koulutuksenosa", "laajaalainenosaaminen", "osaamiskokonaisuus", "osaamiskokonaisuus_paa_alue", "aipe_laajaalaisetosaamiset", "aipe_laajaalainenosaaminen", "kaantajataito", "kaantajataitotasoasteikko", "kaantajakielitaito", "kaantajataitotasokuvaus", "kaantajaaihealue", "kaantajatodistusmalli" ]
+            "enum" : [ "root", "tiedot", "viite", "liitteet", "kvliite", "laajaalaiset", "laajaalainen", "oppiaineet", "oppimaarat", "oppiaine", "oppimaara", "lukiooppiaineet_2015", "lukiooppimaarat_2015", "lukiooppiaine_2015", "lukiokurssit", "lukiokurssi", "moduulit", "moduuli", "muodostuminen", "tutkinnonosat", "tutkinnonosa", "tutkinnonosaviite", "osaalue", "osaalueet", "tutkinnon_muodostuminen", "peruste", "lukiorakenne", "aihekokonaisuudet", "opetuksenyleisettavoitteet", "tekstikappale", "taiteenala", "perusopetusoppiaineet", "perusopetusoppiaine", "vuosiluokkakokonaisuus", "vuosiluokkakokonaisuudet", "perusopetuslaajaalaisetosaamiset", "perusopetuslaajaalainenosaaminen", "aipevaihe", "aipekurssi", "aipeoppiaine", "kurssit", "taiteenosa", "taiteenalavaihe", "taiteenala2026", "termi", "opintokokonaisuus", "tavoitesisaltoalue", "koto_kielitaitotaso", "koto_opinto", "koto_laajaalainenosaaminen", "linkkisivu", "koulutuksenosat", "koulutuksenosa", "laajaalainenosaaminen", "osaamiskokonaisuus", "osaamiskokonaisuus_paa_alue", "aipe_laajaalaisetosaamiset", "aipe_laajaalainenosaaminen", "kaantajataito", "kaantajataitotasoasteikko", "kaantajakielitaito", "kaantajataitotasokuvaus", "kaantajaaihealue", "kaantajatodistusmalli" ]
           },
           "kohdeId" : {
             "type" : "integer",
@@ -25687,7 +25788,7 @@
           },
           "kohde" : {
             "type" : "string",
-            "enum" : [ "root", "tiedot", "viite", "liitteet", "kvliite", "laajaalaiset", "laajaalainen", "oppiaineet", "oppimaarat", "oppiaine", "oppimaara", "lukiooppiaineet_2015", "lukiooppimaarat_2015", "lukiooppiaine_2015", "lukiokurssit", "lukiokurssi", "moduulit", "moduuli", "muodostuminen", "tutkinnonosat", "tutkinnonosa", "tutkinnonosaviite", "osaalue", "osaalueet", "tutkinnon_muodostuminen", "peruste", "lukiorakenne", "aihekokonaisuudet", "opetuksenyleisettavoitteet", "tekstikappale", "taiteenala", "perusopetusoppiaineet", "perusopetusoppiaine", "vuosiluokkakokonaisuus", "vuosiluokkakokonaisuudet", "perusopetuslaajaalaisetosaamiset", "perusopetuslaajaalainenosaaminen", "aipevaihe", "aipekurssi", "aipeoppiaine", "kurssit", "taiteenosa", "termi", "opintokokonaisuus", "tavoitesisaltoalue", "koto_kielitaitotaso", "koto_opinto", "koto_laajaalainenosaaminen", "linkkisivu", "koulutuksenosat", "koulutuksenosa", "laajaalainenosaaminen", "osaamiskokonaisuus", "osaamiskokonaisuus_paa_alue", "aipe_laajaalaisetosaamiset", "aipe_laajaalainenosaaminen", "kaantajataito", "kaantajataitotasoasteikko", "kaantajakielitaito", "kaantajataitotasokuvaus", "kaantajaaihealue", "kaantajatodistusmalli" ]
+            "enum" : [ "root", "tiedot", "viite", "liitteet", "kvliite", "laajaalaiset", "laajaalainen", "oppiaineet", "oppimaarat", "oppiaine", "oppimaara", "lukiooppiaineet_2015", "lukiooppimaarat_2015", "lukiooppiaine_2015", "lukiokurssit", "lukiokurssi", "moduulit", "moduuli", "muodostuminen", "tutkinnonosat", "tutkinnonosa", "tutkinnonosaviite", "osaalue", "osaalueet", "tutkinnon_muodostuminen", "peruste", "lukiorakenne", "aihekokonaisuudet", "opetuksenyleisettavoitteet", "tekstikappale", "taiteenala", "perusopetusoppiaineet", "perusopetusoppiaine", "vuosiluokkakokonaisuus", "vuosiluokkakokonaisuudet", "perusopetuslaajaalaisetosaamiset", "perusopetuslaajaalainenosaaminen", "aipevaihe", "aipekurssi", "aipeoppiaine", "kurssit", "taiteenosa", "taiteenalavaihe", "taiteenala2026", "termi", "opintokokonaisuus", "tavoitesisaltoalue", "koto_kielitaitotaso", "koto_opinto", "koto_laajaalainenosaaminen", "linkkisivu", "koulutuksenosat", "koulutuksenosa", "laajaalainenosaaminen", "osaamiskokonaisuus", "osaamiskokonaisuus_paa_alue", "aipe_laajaalaisetosaamiset", "aipe_laajaalainenosaaminen", "kaantajataito", "kaantajataitotasoasteikko", "kaantajakielitaito", "kaantajataitotasokuvaus", "kaantajaaihealue", "kaantajatodistusmalli" ]
           },
           "luotu" : {
             "type" : "string",
@@ -25716,7 +25817,7 @@
         "properties" : {
           "kohde" : {
             "type" : "string",
-            "enum" : [ "root", "tiedot", "viite", "liitteet", "kvliite", "laajaalaiset", "laajaalainen", "oppiaineet", "oppimaarat", "oppiaine", "oppimaara", "lukiooppiaineet_2015", "lukiooppimaarat_2015", "lukiooppiaine_2015", "lukiokurssit", "lukiokurssi", "moduulit", "moduuli", "muodostuminen", "tutkinnonosat", "tutkinnonosa", "tutkinnonosaviite", "osaalue", "osaalueet", "tutkinnon_muodostuminen", "peruste", "lukiorakenne", "aihekokonaisuudet", "opetuksenyleisettavoitteet", "tekstikappale", "taiteenala", "perusopetusoppiaineet", "perusopetusoppiaine", "vuosiluokkakokonaisuus", "vuosiluokkakokonaisuudet", "perusopetuslaajaalaisetosaamiset", "perusopetuslaajaalainenosaaminen", "aipevaihe", "aipekurssi", "aipeoppiaine", "kurssit", "taiteenosa", "termi", "opintokokonaisuus", "tavoitesisaltoalue", "koto_kielitaitotaso", "koto_opinto", "koto_laajaalainenosaaminen", "linkkisivu", "koulutuksenosat", "koulutuksenosa", "laajaalainenosaaminen", "osaamiskokonaisuus", "osaamiskokonaisuus_paa_alue", "aipe_laajaalaisetosaamiset", "aipe_laajaalainenosaaminen", "kaantajataito", "kaantajataitotasoasteikko", "kaantajakielitaito", "kaantajataitotasokuvaus", "kaantajaaihealue", "kaantajatodistusmalli" ]
+            "enum" : [ "root", "tiedot", "viite", "liitteet", "kvliite", "laajaalaiset", "laajaalainen", "oppiaineet", "oppimaarat", "oppiaine", "oppimaara", "lukiooppiaineet_2015", "lukiooppimaarat_2015", "lukiooppiaine_2015", "lukiokurssit", "lukiokurssi", "moduulit", "moduuli", "muodostuminen", "tutkinnonosat", "tutkinnonosa", "tutkinnonosaviite", "osaalue", "osaalueet", "tutkinnon_muodostuminen", "peruste", "lukiorakenne", "aihekokonaisuudet", "opetuksenyleisettavoitteet", "tekstikappale", "taiteenala", "perusopetusoppiaineet", "perusopetusoppiaine", "vuosiluokkakokonaisuus", "vuosiluokkakokonaisuudet", "perusopetuslaajaalaisetosaamiset", "perusopetuslaajaalainenosaaminen", "aipevaihe", "aipekurssi", "aipeoppiaine", "kurssit", "taiteenosa", "taiteenalavaihe", "taiteenala2026", "termi", "opintokokonaisuus", "tavoitesisaltoalue", "koto_kielitaitotaso", "koto_opinto", "koto_laajaalainenosaaminen", "linkkisivu", "koulutuksenosat", "koulutuksenosa", "laajaalainenosaaminen", "osaamiskokonaisuus", "osaamiskokonaisuus_paa_alue", "aipe_laajaalaisetosaamiset", "aipe_laajaalainenosaaminen", "kaantajataito", "kaantajataitotasoasteikko", "kaantajakielitaito", "kaantajataitotasokuvaus", "kaantajaaihealue", "kaantajatodistusmalli" ]
           },
           "tapahtumat" : {
             "type" : "array",
