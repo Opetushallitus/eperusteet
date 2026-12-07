@@ -31,7 +31,8 @@ public interface MaaraysRepository extends JpaRepository<Maarays, Long> {
             "AND (:koulutustyypit IS NULL OR kt in (:koulutustyypit)) " +
             "AND (:tyyppi is null OR m.tyyppi = :tyyppi) " +
             "AND (:nimi is null OR LOWER(teksti.teksti) LIKE LOWER(CONCAT('%',:nimi,'%')) OR LOWER(asiasana) LIKE LOWER(CONCAT('%',:nimi,'%'))) " +
-            "AND (:tila is null OR m.tila = :tila) " +
+            "AND m.tila IN (:tilat) " +
+            "AND (:julkinen is false OR m.tila = fi.vm.sade.eperusteet.domain.maarays.MaaraysTila.JULKAISTU OR m.julkaistuEnnenPoistoa is true) " +
             "AND (" +
             "       (:tuleva is false AND :voimassa is false AND :paattynyt is false) " +
             "       OR (:tuleva is true AND m.voimassaoloAlkaa > CURRENT_DATE)" +
@@ -43,7 +44,8 @@ public interface MaaraysRepository extends JpaRepository<Maarays, Long> {
             @Param("kieli") Kieli kieli,
             @Param("tyyppi") MaaraysTyyppi tyyppi,
             @Param("koulutustyypit") List<String> koulutustyypit,
-            @Param("tila") MaaraysTila tila,
+            @Param("tilat") List<MaaraysTila> tilat,
+            @Param("julkinen") boolean julkinen,
             @Param("maaraysId") Long maaraysId,
             @Param("tuleva") boolean tuleva,
             @Param("voimassa") boolean voimassa,
@@ -53,11 +55,15 @@ public interface MaaraysRepository extends JpaRepository<Maarays, Long> {
     @Query("SELECT DISTINCT k FROM Maarays m JOIN m.koulutustyypit k")
     List<String> findDistinctKoulutustyypit();
 
-    Maarays findFirstByPerusteIdAndLiittyyTyyppiOrderByLuotuAsc(Long perusteId, MaaraysLiittyyTyyppi liittyyTyyppi);
+    List<Maarays> findByTilaNot(MaaraysTila tila);
 
-    List<Maarays> findByPerusteIdAndLiittyyTyyppiIn(Long perusteId, List<MaaraysLiittyyTyyppi> liittyyTyypit);
+    Maarays findFirstByPerusteIdAndLiittyyTyyppiAndTilaNotOrderByLuotuAsc(Long perusteId, MaaraysLiittyyTyyppi liittyyTyyppi, MaaraysTila tila);
+
+    List<Maarays> findByPerusteIdAndLiittyyTyyppiInAndTilaNot(Long perusteId, List<MaaraysLiittyyTyyppi> liittyyTyypit, MaaraysTila tila);
 
     List<Maarays> findByPerusteIdAndLiittyyTyyppiInAndTila(Long perusteId, List<MaaraysLiittyyTyyppi> liittyyTyypit, MaaraysTila tila);
+
+    List<Maarays> findByPerusteIdAndTila(Long perusteId, MaaraysTila tila);
 
     List<Maarays> findByKorvattavatMaarayksetIdIn(List<Long> maaraysId);
 

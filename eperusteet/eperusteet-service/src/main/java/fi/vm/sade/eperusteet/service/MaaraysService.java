@@ -41,6 +41,12 @@ public interface MaaraysService {
     @PreAuthorize("hasPermission(null, 'maarays', 'POISTO') or (#perusteId != null && hasPermission(#perusteId, 'peruste', 'MUOKKAUS'))")
     void deleteMaarays(Long id, Long perusteId);
 
+    @PreAuthorize("hasPermission(#perusteId, 'peruste', 'MUOKKAUS') or hasPermission(#perusteId, 'peruste', 'TILANVAIHTO')")
+    void poistaPerusteenMaaraykset(@P("perusteId") Long perusteId);
+
+    @PreAuthorize("hasPermission(#perusteId, 'peruste', 'MUOKKAUS') or hasPermission(#perusteId, 'peruste', 'TILANVAIHTO')")
+    void palautaPerusteenMaaraykset(@P("perusteId") Long perusteId);
+
     @PreAuthorize("hasPermission(null, 'maarays', 'LUONTI')")
     UUID uploadFile(MaaraysLiiteDto maaraysLiiteUploadDto);
 

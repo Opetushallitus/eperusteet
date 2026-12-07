@@ -441,7 +441,7 @@ public class PerusteprojektiServiceImpl implements PerusteprojektiService {
                 }
             }
 
-            List<Maarays> muutosmaaraykset = maaraysRepository.findByPerusteIdAndLiittyyTyyppiIn(perusteprojektiDto.getPerusteId(), Arrays.asList(MaaraysLiittyyTyyppi.MUUTTAA, MaaraysLiittyyTyyppi.KORVAA));
+            List<Maarays> muutosmaaraykset = maaraysRepository.findByPerusteIdAndLiittyyTyyppiInAndTilaNot(perusteprojektiDto.getPerusteId(), Arrays.asList(MaaraysLiittyyTyyppi.MUUTTAA, MaaraysLiittyyTyyppi.KORVAA), MaaraysTila.POISTETTU);
             muutosmaaraykset.forEach(muutosmaarays -> {
                 Maarays copy = muutosmaarays.copy();
                 copy.setPeruste(peruste);
@@ -594,6 +594,7 @@ public class PerusteprojektiServiceImpl implements PerusteprojektiService {
         }
 
         if (tila == ProjektiTila.POISTETTU) {
+            maaraysService.poistaPerusteenMaaraykset(peruste.getId());
             if (PerusteTyyppi.POHJA.equals(projekti.getPeruste().getTyyppi())) {
                 projekti.setTila(ProjektiTila.POISTETTU);
                 projekti.getPeruste().asetaTila(PerusteTila.POISTETTU);
@@ -603,6 +604,9 @@ public class PerusteprojektiServiceImpl implements PerusteprojektiService {
         }
 
         if (tila == LAADINTA) {
+            if (projekti.getTila() == ProjektiTila.POISTETTU) {
+                maaraysService.palautaPerusteenMaaraykset(peruste.getId());
+            }
             if (PerusteTyyppi.POHJA.equals(projekti.getPeruste().getTyyppi())) {
                 projekti.setTila(ProjektiTila.LAADINTA);
                 projekti.getPeruste().asetaTila(PerusteTila.LUONNOS);

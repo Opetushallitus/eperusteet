@@ -60,6 +60,7 @@ public class MaaraysController {
             @RequestParam(value = "paattynyt", required = false) boolean paattynyt,
             @RequestParam(value = "luonnos", required = false) boolean luonnos,
             @RequestParam(value = "julkaistu", required = false) boolean julkaistu,
+            @RequestParam(value = "poistettu", required = false) boolean poistettu,
             @RequestParam(value = "sivu", required = false, defaultValue = "0") Integer sivu,
             @RequestParam(value = "sivukoko", required = false, defaultValue = "10") Integer sivukoko,
             @RequestParam(value = "jarjestysTapa", defaultValue = "nimi", required = false) String jarjestysTapa,
@@ -75,6 +76,7 @@ public class MaaraysController {
                         .paattynyt(paattynyt)
                         .luonnos(luonnos)
                         .julkaistu(julkaistu)
+                        .poistettu(poistettu)
                         .sivu(sivu)
                         .sivukoko(sivukoko)
                         .jarjestysTapa(jarjestysTapa)

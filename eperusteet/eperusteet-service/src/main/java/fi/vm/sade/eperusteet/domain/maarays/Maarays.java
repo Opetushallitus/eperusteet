@@ -76,6 +76,9 @@ public class Maarays extends AbstractAuditedEntity {
     @Column(name = "tila")
     private MaaraysTila tila = MaaraysTila.LUONNOS;
 
+    @Column(name = "julkaistu_ennen_poistoa")
+    private boolean julkaistuEnnenPoistoa;
+
     @ElementCollection
     @CollectionTable(name="maarays_koulutustyypit")
     private List<String> koulutustyypit;
@@ -114,6 +117,17 @@ public class Maarays extends AbstractAuditedEntity {
         if (muutettavatMaaraykset != null) {
             this.muutettavatMaaraykset.addAll(muutettavatMaaraykset);
         }
+    }
+
+    public void poista() {
+        if (tila != MaaraysTila.POISTETTU) {
+            julkaistuEnnenPoistoa = tila == MaaraysTila.JULKAISTU;
+            tila = MaaraysTila.POISTETTU;
+        }
+    }
+
+    public boolean isJulkinen() {
+        return tila == MaaraysTila.JULKAISTU || (tila == MaaraysTila.POISTETTU && julkaistuEnnenPoistoa);
     }
 
     public Maarays copy() {
