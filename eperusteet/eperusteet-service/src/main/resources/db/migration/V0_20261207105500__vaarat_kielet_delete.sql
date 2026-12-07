@@ -1,0 +1,1 @@
+delete from tekstipalanen_teksti where kieli in('SE', 'RU')
