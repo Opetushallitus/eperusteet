@@ -55,7 +55,7 @@ public class PerusteKaikkiDto extends PerusteBaseDto {
     List<TutkinnonOsaKaikkiDto> tutkinnonOsat;
 
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    @Schema(description = "Tutkintoon valmentavan koulutuksen (TUVA) koulutuksen osat.")
+    @Schema(description = "TUVA- ja TELMA-koulutusten osat.")
     List<KoulutuksenOsaDto> koulutuksenOsat;
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
