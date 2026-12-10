@@ -7,6 +7,7 @@ import fi.vm.sade.eperusteet.domain.TekstiPalanen;
 import fi.vm.sade.eperusteet.domain.validation.ValidHtml;
 import fi.vm.sade.eperusteet.dto.Reference;
 import fi.vm.sade.eperusteet.dto.peruste.NavigationType;
+import fi.vm.sade.eperusteet.service.exception.BusinessRuleViolationException;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -170,7 +171,7 @@ public class KoulutuksenOsa extends PerusteenOsa implements Serializable {
                 } else {
                     KoulutuksenOsaTavoiteRyhma current = existing.get(ryhma.getId());
                     if (current == null || !seen.add(ryhma.getId())) {
-                        throw new IllegalArgumentException("Invalid tavoiteryhma id: " + ryhma.getId());
+                        throw new BusinessRuleViolationException("virheellinen-tavoiteryhma-id: " + ryhma.getId());
                     }
                     current.setOtsikko(ryhma.getOtsikko());
                     current.setTavoitteet(ryhma.getTavoitteet());

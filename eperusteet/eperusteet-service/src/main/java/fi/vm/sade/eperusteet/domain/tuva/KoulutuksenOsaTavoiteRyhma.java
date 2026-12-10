@@ -44,7 +44,7 @@ public class KoulutuksenOsaTavoiteRyhma implements Serializable {
 
     @OrderColumn
     @ValidHtml(whitelist = ValidHtml.WhitelistType.MINIMAL)
-    @ManyToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     @JoinTable(name = "koulutuksenosa_tavoiteryhma_tavoitteet",
             joinColumns = @JoinColumn(name = "tavoiteryhma_id"),
             inverseJoinColumns = @JoinColumn(name = "tavoite_id"))
