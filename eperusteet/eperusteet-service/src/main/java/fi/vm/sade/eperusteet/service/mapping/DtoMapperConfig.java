@@ -37,7 +37,6 @@ import fi.vm.sade.eperusteet.domain.tutkinnonrakenne.RakenneModuuli;
 import fi.vm.sade.eperusteet.domain.tutkinnonrakenne.RakenneOsa;
 import fi.vm.sade.eperusteet.domain.tutkinnonrakenne.TutkinnonOsaViite;
 import fi.vm.sade.eperusteet.domain.tuva.KoulutuksenOsa;
-import fi.vm.sade.eperusteet.domain.tuva.KoulutuksenOsaTavoiteRyhma;
 import fi.vm.sade.eperusteet.domain.tuva.TuvaLaajaAlainenOsaaminen;
 import fi.vm.sade.eperusteet.domain.vst.KotoKielitaitotaso;
 import fi.vm.sade.eperusteet.domain.vst.KotoLaajaAlainenOsaaminen;
@@ -99,7 +98,6 @@ import fi.vm.sade.eperusteet.dto.tutkinnonrakenne.RakenneModuuliDto;
 import fi.vm.sade.eperusteet.dto.tutkinnonrakenne.RakenneOsaDto;
 import fi.vm.sade.eperusteet.dto.tutkinnonrakenne.TutkinnonOsaViiteDto;
 import fi.vm.sade.eperusteet.dto.tuva.KoulutuksenOsaDto;
-import fi.vm.sade.eperusteet.dto.tuva.KoulutuksenOsaTavoiteRyhmaDto;
 import fi.vm.sade.eperusteet.dto.tuva.TuvaLaajaAlainenOsaaminenDto;
 import fi.vm.sade.eperusteet.dto.util.LokalisoituTekstiDto;
 import fi.vm.sade.eperusteet.dto.vst.KotoKielitaitotasoDto;
@@ -729,10 +727,6 @@ public class DtoMapperConfig {
 
         factory.classMap(TavoitesisaltoalueDto.class, Tavoitesisaltoalue.class)
                 .use(PerusteenOsaDto.Laaja.class, PerusteenOsa.class)
-                .byDefault()
-                .register();
-
-        factory.classMap(KoulutuksenOsaTavoiteRyhmaDto.class, KoulutuksenOsaTavoiteRyhma.class)
                 .byDefault()
                 .register();
 

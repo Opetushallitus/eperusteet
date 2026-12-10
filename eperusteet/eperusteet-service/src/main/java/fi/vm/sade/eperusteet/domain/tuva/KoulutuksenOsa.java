@@ -246,9 +246,7 @@ public class KoulutuksenOsa extends PerusteenOsa implements Serializable {
         this.arvioinnit = other.getArvioinnit().stream().map(TekstiPalanen::of).collect(Collectors.toList());
         this.tavoitteenKuvaus = other.getTavoitteenKuvaus();
         this.tavoitteet = other.getTavoitteet().stream().map(TekstiPalanen::of).collect(Collectors.toList());
-        this.tavoiteryhmat = other.getTavoiteryhmat() == null ? new ArrayList<>() : other.getTavoiteryhmat().stream()
-                .map(KoulutuksenOsaTavoiteRyhma::new)
-                .collect(Collectors.toList());
+        this.tavoiteryhmat = other.getTavoiteryhmat().stream().map(KoulutuksenOsaTavoiteRyhma::new).collect(Collectors.toList());
     }
 
     @Override
