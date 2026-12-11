@@ -7,11 +7,15 @@ import fi.vm.sade.eperusteet.domain.TekstiPalanen;
 import fi.vm.sade.eperusteet.domain.validation.ValidHtml;
 import fi.vm.sade.eperusteet.dto.Reference;
 import fi.vm.sade.eperusteet.dto.peruste.NavigationType;
+import fi.vm.sade.eperusteet.service.exception.BusinessRuleViolationException;
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
@@ -22,6 +26,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
 import lombok.Getter;
@@ -71,6 +76,14 @@ public class KoulutuksenOsa extends PerusteenOsa implements Serializable {
             inverseJoinColumns = @JoinColumn(name = "tavoite_id"))
     @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     private List<TekstiPalanen> tavoitteet = new ArrayList<>();
+
+    @OrderColumn
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @JoinTable(name = "koulutuksenosa_tavoiteryhmat",
+            joinColumns = @JoinColumn(name = "koulutuksenosa_id"),
+            inverseJoinColumns = @JoinColumn(name = "tavoiteryhma_id"))
+    @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
+    private List<KoulutuksenOsaTavoiteRyhma> tavoiteryhmat = new ArrayList<>();
 
     @ValidHtml
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
@@ -141,7 +154,33 @@ public class KoulutuksenOsa extends PerusteenOsa implements Serializable {
             setArvioinnit(other.getArvioinnit());
             setTavoitteenKuvaus(other.getTavoitteenKuvaus());
             setTavoitteet(other.getTavoitteet());
+            mergeTavoiteryhmat(other.getTavoiteryhmat());
         }
+    }
+
+    private void mergeTavoiteryhmat(List<KoulutuksenOsaTavoiteRyhma> updated) {
+        Map<Long, KoulutuksenOsaTavoiteRyhma> existing = tavoiteryhmat.stream()
+                .filter(ryhma -> ryhma.getId() != null)
+                .collect(Collectors.toMap(KoulutuksenOsaTavoiteRyhma::getId, ryhma -> ryhma));
+        Set<Long> seen = new HashSet<>();
+        List<KoulutuksenOsaTavoiteRyhma> merged = new ArrayList<>();
+        if (updated != null) {
+            for (KoulutuksenOsaTavoiteRyhma ryhma : updated) {
+                if (ryhma.getId() == null) {
+                    merged.add(ryhma);
+                } else {
+                    KoulutuksenOsaTavoiteRyhma current = existing.get(ryhma.getId());
+                    if (current == null || !seen.add(ryhma.getId())) {
+                        throw new BusinessRuleViolationException("virheellinen-tavoiteryhma-id: " + ryhma.getId());
+                    }
+                    current.setOtsikko(ryhma.getOtsikko());
+                    current.setTavoitteet(ryhma.getTavoitteet());
+                    merged.add(current);
+                }
+            }
+        }
+        tavoiteryhmat.clear();
+        tavoiteryhmat.addAll(merged);
     }
 
     @Override
@@ -169,6 +208,22 @@ public class KoulutuksenOsa extends PerusteenOsa implements Serializable {
                 result &= !i.hasNext();
                 result &= !j.hasNext();
             }
+
+            if (result) {
+                List<KoulutuksenOsaTavoiteRyhma> tavoiteryhmat = getTavoiteryhmat();
+                List<KoulutuksenOsaTavoiteRyhma> thatTavoiteryhmat = that.getTavoiteryhmat();
+                if (tavoiteryhmat == null || thatTavoiteryhmat == null) {
+                    result &= tavoiteryhmat == thatTavoiteryhmat;
+                } else {
+                    Iterator<KoulutuksenOsaTavoiteRyhma> i = tavoiteryhmat.iterator();
+                    Iterator<KoulutuksenOsaTavoiteRyhma> j = thatTavoiteryhmat.iterator();
+                    while (result && i.hasNext() && j.hasNext()) {
+                        result &= i.next().structureEquals(j.next());
+                    }
+                    result &= !i.hasNext();
+                    result &= !j.hasNext();
+                }
+            }
         }
         return result;
     }
@@ -191,6 +246,7 @@ public class KoulutuksenOsa extends PerusteenOsa implements Serializable {
         this.arvioinnit = other.getArvioinnit().stream().map(TekstiPalanen::of).collect(Collectors.toList());
         this.tavoitteenKuvaus = other.getTavoitteenKuvaus();
         this.tavoitteet = other.getTavoitteet().stream().map(TekstiPalanen::of).collect(Collectors.toList());
+        this.tavoiteryhmat = other.getTavoiteryhmat().stream().map(KoulutuksenOsaTavoiteRyhma::new).collect(Collectors.toList());
     }
 
     @Override

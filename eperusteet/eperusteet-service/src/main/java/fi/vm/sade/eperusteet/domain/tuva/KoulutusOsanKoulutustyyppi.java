@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 public enum KoulutusOsanKoulutustyyppi {
 
     TUTKINTOKOULUTUKSEENVALMENTAVA("tutkintokoulutukseenvalmentava"),
+    TELMA("telma"),
     PERUSOPETUS("perusopetus"),
     LUKIOKOULUTUS("lukiokoulutus"),
     AMMATILLINENKOULUTUS("ammatillinenkoulutus");

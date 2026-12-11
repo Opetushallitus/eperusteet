@@ -16472,7 +16472,7 @@
           },
           "koulutusOsanKoulutustyyppi" : {
             "type" : "string",
-            "enum" : [ "TUTKINTOKOULUTUKSEENVALMENTAVA", "PERUSOPETUS", "LUKIOKOULUTUS", "AMMATILLINENKOULUTUS" ]
+            "enum" : [ "TUTKINTOKOULUTUKSEENVALMENTAVA", "TELMA", "PERUSOPETUS", "LUKIOKOULUTUS", "AMMATILLINENKOULUTUS" ]
           },
           "koulutusOsanTyyppi" : {
             "type" : "string",
@@ -16497,6 +16497,12 @@
               "additionalProperties" : {
                 "type" : "string"
               }
+            }
+          },
+          "tavoiteryhmat" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/KoulutuksenOsaTavoiteRyhmaDto"
             }
           },
           "keskeinenSisalto" : {
@@ -16525,7 +16531,31 @@
             "type" : "string"
           }
         },
-        "description" : "Tutkintoon valmentavan koulutuksen (TUVA) koulutuksen osat."
+        "description" : "TUVA- ja TELMA-koulutusten osat."
+      },
+      "KoulutuksenOsaTavoiteRyhmaDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "otsikko" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "tavoitteet" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "additionalProperties" : {
+                "type" : "string"
+              }
+            }
+          }
+        }
       },
       "Laaja" : {
         "type" : "object",

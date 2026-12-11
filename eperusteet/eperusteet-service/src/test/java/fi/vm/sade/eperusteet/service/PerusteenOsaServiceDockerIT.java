@@ -1,13 +1,19 @@
 package fi.vm.sade.eperusteet.service;
 
+import fi.vm.sade.eperusteet.domain.Kieli;
 import fi.vm.sade.eperusteet.domain.KoulutusTyyppi;
 import fi.vm.sade.eperusteet.domain.PerusteTyyppi;
 import fi.vm.sade.eperusteet.domain.PerusteenOsaViite;
 import fi.vm.sade.eperusteet.domain.Perusteprojekti;
 import fi.vm.sade.eperusteet.domain.ProjektiTila;
+import fi.vm.sade.eperusteet.domain.tuva.KoulutuksenOsaTavoiteRyhma;
+import fi.vm.sade.eperusteet.dto.peruste.PerusteDto;
 import fi.vm.sade.eperusteet.dto.peruste.PerusteenOsaViiteDto;
 import fi.vm.sade.eperusteet.dto.peruste.TekstiKappaleDto;
 import fi.vm.sade.eperusteet.dto.perusteprojekti.PerusteprojektiDto;
+import fi.vm.sade.eperusteet.dto.tuva.KoulutuksenOsaDto;
+import fi.vm.sade.eperusteet.dto.tuva.KoulutuksenOsaTavoiteRyhmaDto;
+import fi.vm.sade.eperusteet.dto.util.LokalisoituTekstiDto;
 import fi.vm.sade.eperusteet.dto.util.UpdateDto;
 import fi.vm.sade.eperusteet.repository.PerusteRepository;
 import fi.vm.sade.eperusteet.repository.PerusteenOsaViiteRepository;
@@ -19,8 +25,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.transaction.TestTransaction;
 import org.springframework.transaction.annotation.Transactional;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import java.util.List;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
@@ -52,6 +62,73 @@ public class PerusteenOsaServiceDockerIT extends AbstractDockerIntegrationTest {
 
     @Autowired
     private PerusteRepository perusteRepository;
+
+    @PersistenceContext
+    private EntityManager em;
+
+    @Test
+    public void testTelmaTavoiteryhmienJarjestaminenJaPoisto() {
+        PerusteprojektiDto projekti = ppTestUtils.createPerusteprojekti(ppl ->
+                ppl.setKoulutustyyppi(KoulutusTyyppi.TELMA_VALMENTAVA.toString()));
+        PerusteDto peruste = ppTestUtils.initPeruste(projekti.getPeruste().getIdLong());
+        PerusteenOsaViiteDto.Matala viite = perusteService.addSisaltoUUSI(
+                peruste.getId(), null, new PerusteenOsaViiteDto.Matala(new KoulutuksenOsaDto()));
+        KoulutuksenOsaDto osa = (KoulutuksenOsaDto) perusteenOsaService.get(viite.getPerusteenOsa().getId());
+        perusteenOsaService.lock(osa.getId());
+
+        KoulutuksenOsaTavoiteRyhmaDto ensimmainen = new KoulutuksenOsaTavoiteRyhmaDto();
+        ensimmainen.setOtsikko(LokalisoituTekstiDto.of("Ensimmäinen"));
+        ensimmainen.setTavoitteet(List.of(LokalisoituTekstiDto.of("Tavoite 1")));
+        KoulutuksenOsaTavoiteRyhmaDto toinen = new KoulutuksenOsaTavoiteRyhmaDto();
+        toinen.setOtsikko(LokalisoituTekstiDto.of("Toinen"));
+        toinen.setTavoitteet(List.of(LokalisoituTekstiDto.of("Tavoite 2")));
+        osa.setTavoitteet(List.of(LokalisoituTekstiDto.of("Alku")));
+        osa.setTavoiteryhmat(List.of(ensimmainen, toinen));
+        perusteenOsaService.update(osa);
+        em.flush();
+        em.clear();
+
+        osa = (KoulutuksenOsaDto) perusteenOsaService.get(osa.getId());
+        ensimmainen = osa.getTavoiteryhmat().get(0);
+        toinen = osa.getTavoiteryhmat().get(1);
+        Long ensimmaisenId = ensimmainen.getId();
+        Long toisenId = toinen.getId();
+        toinen.setTavoitteet(List.of(osa.getTavoitteet().get(0), toinen.getTavoitteet().get(0)));
+        osa.setTavoitteet(List.of());
+        osa.setTavoiteryhmat(List.of(toinen, ensimmainen));
+        perusteenOsaService.update(osa);
+        em.flush();
+        em.clear();
+
+        osa = (KoulutuksenOsaDto) perusteenOsaService.get(osa.getId());
+        assertThat(osa.getTavoiteryhmat()).extracting(KoulutuksenOsaTavoiteRyhmaDto::getId)
+                .containsExactly(toisenId, ensimmaisenId);
+        assertThat(osa.getTavoiteryhmat().get(0).getOtsikko().get(Kieli.FI)).isEqualTo("Toinen");
+        toinen = osa.getTavoiteryhmat().get(0);
+        ensimmainen = osa.getTavoiteryhmat().get(1);
+        ensimmainen.setTavoitteet(List.of(toinen.getTavoitteet().get(0), toinen.getTavoitteet().get(1), ensimmainen.getTavoitteet().get(0)));
+        osa.setTavoiteryhmat(List.of(ensimmainen));
+        perusteenOsaService.update(osa);
+        em.flush();
+        em.clear();
+
+        osa = (KoulutuksenOsaDto) perusteenOsaService.get(osa.getId());
+        assertThat(osa.getTavoiteryhmat()).extracting(KoulutuksenOsaTavoiteRyhmaDto::getId)
+                .containsExactly(ensimmaisenId);
+        assertThat(em.find(KoulutuksenOsaTavoiteRyhma.class, toisenId)).isNull();
+        assertThat(osa.getTavoiteryhmat().get(0).getTavoitteet())
+                .extracting(tavoite -> tavoite.get(Kieli.FI)).containsExactly("Alku", "Tavoite 2", "Tavoite 1");
+        osa.setTavoitteet(osa.getTavoiteryhmat().get(0).getTavoitteet());
+        osa.setTavoiteryhmat(List.of());
+        perusteenOsaService.update(osa);
+        em.flush();
+        em.clear();
+        osa = (KoulutuksenOsaDto) perusteenOsaService.get(osa.getId());
+        assertThat(osa.getTavoitteet()).extracting(tavoite -> tavoite.get(Kieli.FI))
+                .containsExactly("Alku", "Tavoite 2", "Tavoite 1");
+        TestTransaction.flagForCommit();
+        TestTransaction.end();
+    }
 
     @Test
     public void testSamaTekstikappaleUseammassaPerusteessaKopiointiTallennettaessa() {

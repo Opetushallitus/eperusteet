@@ -8,6 +8,7 @@ import fi.vm.sade.eperusteet.dto.peruste.NavigationType;
 import fi.vm.sade.eperusteet.dto.peruste.PerusteenOsaDto;
 import fi.vm.sade.eperusteet.dto.tutkinnonrakenne.KoodiDto;
 import fi.vm.sade.eperusteet.dto.util.LokalisoituTekstiDto;
+import java.util.ArrayList;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -30,6 +31,7 @@ public class KoulutuksenOsaDto extends PerusteenOsaDto.Laaja {
     private LokalisoituTekstiDto kuvaus;
     private LokalisoituTekstiDto tavoitteenKuvaus;
     private List<LokalisoituTekstiDto> tavoitteet;
+    private List<KoulutuksenOsaTavoiteRyhmaDto> tavoiteryhmat = new ArrayList<>();
     private LokalisoituTekstiDto keskeinenSisalto;
     private LokalisoituTekstiDto laajaAlaisenOsaamisenKuvaus;
     private LokalisoituTekstiDto arvioinninKuvaus;
