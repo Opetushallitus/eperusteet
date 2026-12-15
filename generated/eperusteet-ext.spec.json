@@ -2843,7 +2843,7 @@
           },
           "koulutusOsanKoulutustyyppi" : {
             "type" : "string",
-            "enum" : [ "TUTKINTOKOULUTUKSEENVALMENTAVA", "PERUSOPETUS", "LUKIOKOULUTUS", "AMMATILLINENKOULUTUS" ]
+            "enum" : [ "TUTKINTOKOULUTUKSEENVALMENTAVA", "TELMA", "PERUSOPETUS", "LUKIOKOULUTUS", "AMMATILLINENKOULUTUS" ]
           },
           "koulutusOsanTyyppi" : {
             "type" : "string",
@@ -2870,6 +2870,12 @@
               }
             }
           },
+          "tavoiteryhmat" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/KoulutuksenOsaTavoiteRyhmaDto"
+            }
+          },
           "keskeinenSisalto" : {
             "type" : "object",
             "additionalProperties" : {
@@ -2894,6 +2900,30 @@
           },
           "osanTyyppi" : {
             "type" : "string"
+          }
+        }
+      },
+      "KoulutuksenOsaTavoiteRyhmaDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "otsikko" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "tavoitteet" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "additionalProperties" : {
+                "type" : "string"
+              }
+            }
           }
         }
       },

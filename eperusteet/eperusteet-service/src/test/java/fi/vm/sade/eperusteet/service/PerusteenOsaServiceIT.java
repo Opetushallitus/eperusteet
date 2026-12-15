@@ -20,6 +20,7 @@ import fi.vm.sade.eperusteet.domain.tutkinnonosa.OsaAlueTyyppi;
 import fi.vm.sade.eperusteet.domain.tutkinnonosa.TutkinnonOsa;
 import fi.vm.sade.eperusteet.domain.tutkinnonosa.TutkinnonOsaTyyppi;
 import fi.vm.sade.eperusteet.domain.tuva.KoulutusOsanKoulutustyyppi;
+import fi.vm.sade.eperusteet.domain.tuva.KoulutuksenOsaTavoiteRyhma;
 import fi.vm.sade.eperusteet.domain.vst.TavoiteAlueTyyppi;
 import fi.vm.sade.eperusteet.dto.digi.OsaamiskokonaisuusDto;
 import fi.vm.sade.eperusteet.dto.digi.OsaamiskokonaisuusKasitteistoDto;
@@ -41,6 +42,7 @@ import fi.vm.sade.eperusteet.dto.tutkinnonosa.TutkinnonOsaDto;
 import fi.vm.sade.eperusteet.dto.tutkinnonrakenne.KoodiDto;
 import fi.vm.sade.eperusteet.dto.tutkinnonrakenne.TutkinnonOsaViiteDto;
 import fi.vm.sade.eperusteet.dto.tuva.KoulutuksenOsaDto;
+import fi.vm.sade.eperusteet.dto.tuva.KoulutuksenOsaTavoiteRyhmaDto;
 import fi.vm.sade.eperusteet.dto.tuva.TuvaLaajaAlainenOsaaminenDto;
 import fi.vm.sade.eperusteet.dto.util.LokalisoituTekstiDto;
 import fi.vm.sade.eperusteet.dto.util.UpdateDto;
@@ -359,6 +361,7 @@ public class PerusteenOsaServiceIT extends AbstractIntegrationTest {
         koulutuksenOsaDto.setArvioinninKuvaus(LokalisoituTekstiDto.of("arvioinninkuvaus"));
 
         koulutuksenOsaDto = perusteenOsaService.update(koulutuksenOsaDto);
+        em.flush();
 
         assertThat(koulutuksenOsaDto.getKoulutusOsanKoulutustyyppi()).isEqualTo(KoulutusOsanKoulutustyyppi.AMMATILLINENKOULUTUS);
         assertThat(koulutuksenOsaDto.getNimi().get(Kieli.FI)).isEqualTo("nimi");
@@ -371,6 +374,74 @@ public class PerusteenOsaServiceIT extends AbstractIntegrationTest {
         assertThat(koulutuksenOsaDto.getArvioinninKuvaus().get(Kieli.FI)).isEqualTo("arvioinninkuvaus");
         assertThat(koulutuksenOsaDto.getTavoitteet()).hasSize(2);
         assertThat(koulutuksenOsaDto.getTavoitteet()).extracting("tekstit").containsExactly(Maps.newHashMap(Kieli.FI, "tavoite1"), Maps.newHashMap(Kieli.FI, "tavoite2"));
+    }
+
+    @Test
+    public void testTelmaKoulutuksenosaKoulutustyyppi() {
+        PerusteprojektiDto pp = ppTestUtils.createPerusteprojekti(ppl ->
+                ppl.setKoulutustyyppi(KoulutusTyyppi.TELMA_VALMENTAVA.toString()));
+        PerusteDto perusteDto = ppTestUtils.initPeruste(pp.getPeruste().getIdLong());
+        PerusteenOsaViiteDto.Matala viite = perusteService.addSisaltoUUSI(
+                perusteDto.getId(), null, new PerusteenOsaViiteDto.Matala(new KoulutuksenOsaDto()));
+        KoulutuksenOsaDto osa = (KoulutuksenOsaDto) perusteenOsaService.get(viite.getPerusteenOsa().getId());
+        perusteenOsaService.lock(osa.getId());
+
+        osa.setKoulutusOsanKoulutustyyppi(KoulutusOsanKoulutustyyppi.TELMA);
+        perusteenOsaService.update(osa);
+        em.flush();
+        em.clear();
+
+        osa = (KoulutuksenOsaDto) perusteenOsaService.get(osa.getId());
+        KoulutuksenOsaTavoiteRyhmaDto ryhma = new KoulutuksenOsaTavoiteRyhmaDto();
+        ryhma.setOtsikko(LokalisoituTekstiDto.of("Yhteiskuntataidot"));
+        ryhma.setTavoitteet(List.of(LokalisoituTekstiDto.of("Tavoite 1"), LokalisoituTekstiDto.of("Tavoite 2")));
+        KoulutuksenOsaTavoiteRyhmaDto toinenRyhma = new KoulutuksenOsaTavoiteRyhmaDto();
+        toinenRyhma.setOtsikko(LokalisoituTekstiDto.of("Opiskelutaidot"));
+        toinenRyhma.setTavoitteet(List.of(LokalisoituTekstiDto.of("Tavoite 3")));
+        osa.setTavoiteryhmat(List.of(ryhma, toinenRyhma));
+        perusteenOsaService.update(osa);
+        em.flush();
+        em.clear();
+
+        KoulutuksenOsaDto tallennettu = (KoulutuksenOsaDto) perusteenOsaService.get(osa.getId());
+        assertThat(tallennettu.getKoulutusOsanKoulutustyyppi()).isEqualTo(KoulutusOsanKoulutustyyppi.TELMA);
+        assertThat(tallennettu.getTavoiteryhmat()).hasSize(2);
+        assertThat(tallennettu.getTavoiteryhmat().get(0).getOtsikko().get(Kieli.FI)).isEqualTo("Yhteiskuntataidot");
+        assertThat(tallennettu.getTavoiteryhmat().get(0).getTavoitteet())
+                .extracting(tavoite -> tavoite.get(Kieli.FI))
+                .containsExactly("Tavoite 1", "Tavoite 2");
+
+        ryhma = tallennettu.getTavoiteryhmat().get(0);
+        toinenRyhma = tallennettu.getTavoiteryhmat().get(1);
+        Long ensimmaisenId = ryhma.getId();
+        Long toisenId = toinenRyhma.getId();
+        assertThat(ensimmaisenId).isNotNull();
+        assertThat(toisenId).isNotNull();
+        ryhma.setOtsikko(LokalisoituTekstiDto.of("Muokattu otsikko"));
+        ryhma.setTavoitteet(List.of(LokalisoituTekstiDto.of("Muokattu tavoite")));
+        tallennettu.setTavoiteryhmat(List.of(ryhma, toinenRyhma));
+        perusteenOsaService.update(tallennettu);
+        em.flush();
+        em.clear();
+
+        tallennettu = (KoulutuksenOsaDto) perusteenOsaService.get(osa.getId());
+        assertThat(tallennettu.getTavoiteryhmat()).extracting(KoulutuksenOsaTavoiteRyhmaDto::getId)
+                .containsExactly(ensimmaisenId, toisenId);
+        assertThat(tallennettu.getTavoiteryhmat().get(0).getOtsikko().get(Kieli.FI)).isEqualTo("Muokattu otsikko");
+        assertThat(tallennettu.getTavoiteryhmat().get(0).getTavoitteet())
+                .extracting(tavoite -> tavoite.get(Kieli.FI))
+                .containsExactly("Muokattu tavoite");
+
+        tallennettu.setTavoiteryhmat(List.of(tallennettu.getTavoiteryhmat().get(0)));
+        perusteenOsaService.update(tallennettu);
+        em.flush();
+        em.clear();
+
+        tallennettu = (KoulutuksenOsaDto) perusteenOsaService.get(osa.getId());
+        assertThat(tallennettu.getTavoiteryhmat()).extracting(KoulutuksenOsaTavoiteRyhmaDto::getId)
+                .containsExactly(ensimmaisenId);
+        assertThat(em.find(KoulutuksenOsaTavoiteRyhma.class, toisenId)).isNull();
+        assertThat(KoulutusOsanKoulutustyyppi.of("telma")).isEqualTo(KoulutusOsanKoulutustyyppi.TELMA);
     }
 
     @Test

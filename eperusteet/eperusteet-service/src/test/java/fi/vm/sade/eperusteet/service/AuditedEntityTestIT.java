@@ -5,12 +5,15 @@ import fi.vm.sade.eperusteet.domain.TekstiKappale;
 import fi.vm.sade.eperusteet.domain.TekstiPalanen;
 import fi.vm.sade.eperusteet.domain.tutkinnonosa.TutkinnonOsa;
 import fi.vm.sade.eperusteet.domain.tutkinnonosa.TutkinnonOsaTyyppi;
+import fi.vm.sade.eperusteet.domain.tuva.KoulutuksenOsa;
 import fi.vm.sade.eperusteet.dto.ammattitaitovaatimukset.AmmattitaitovaatimusDto;
 import fi.vm.sade.eperusteet.dto.ammattitaitovaatimukset.AmmattitaitovaatimusKohdeDto;
 import fi.vm.sade.eperusteet.dto.ammattitaitovaatimukset.AmmattitaitovaatimusKohdealueetDto;
 import fi.vm.sade.eperusteet.dto.arviointi.ArvioinninKohdealueDto;
 import fi.vm.sade.eperusteet.dto.arviointi.ArviointiDto;
 import fi.vm.sade.eperusteet.dto.tutkinnonosa.TutkinnonOsaDto;
+import fi.vm.sade.eperusteet.dto.tuva.KoulutuksenOsaDto;
+import fi.vm.sade.eperusteet.dto.tuva.KoulutuksenOsaTavoiteRyhmaDto;
 import fi.vm.sade.eperusteet.dto.util.LokalisoituTekstiDto;
 import fi.vm.sade.eperusteet.repository.PerusteenOsaRepository;
 import fi.vm.sade.eperusteet.repository.version.Revision;
@@ -207,6 +210,48 @@ public class AuditedEntityTestIT extends AbstractIntegrationTest {
 
         perusteenOsaService.unlock(tutkinnonOsaDto.getId());
 
+        endTransaction();
+    }
+
+    @Test
+    public void testKoulutuksenOsaTavoiteryhmaRevisions() {
+        startNewTransaction();
+        KoulutuksenOsa koulutuksenOsa = new KoulutuksenOsa();
+        koulutuksenOsa.setNimi(TekstiPalanen.of(Kieli.FI, "Nimi"));
+        koulutuksenOsa = perusteenOsaRepository.save(koulutuksenOsa);
+
+        startNewTransaction();
+        perusteenOsaService.lock(koulutuksenOsa.getId());
+        KoulutuksenOsaDto koulutuksenOsaDto = (KoulutuksenOsaDto) perusteenOsaService.get(koulutuksenOsa.getId());
+        koulutuksenOsaDto.setTavoiteryhmat(List.of(
+                new KoulutuksenOsaTavoiteRyhmaDto(null, LokalisoituTekstiDto.of("Ensimmäinen"), List.of(LokalisoituTekstiDto.of("Tavoite 1"))),
+                new KoulutuksenOsaTavoiteRyhmaDto(null, LokalisoituTekstiDto.of("Toinen"), List.of(LokalisoituTekstiDto.of("Tavoite 2")))));
+        koulutuksenOsaDto = perusteenOsaService.update(koulutuksenOsaDto);
+
+        startNewTransaction();
+        KoulutuksenOsaTavoiteRyhmaDto ensimmainen = koulutuksenOsaDto.getTavoiteryhmat().get(0);
+        ensimmainen.setOtsikko(LokalisoituTekstiDto.of("Muokattu"));
+        koulutuksenOsaDto.setTavoiteryhmat(List.of(ensimmainen));
+        perusteenOsaService.update(koulutuksenOsaDto);
+
+        startNewTransaction();
+        List<Integer> revisiot = perusteenOsaService.getVersiot(koulutuksenOsa.getId()).stream()
+                .map(Revision::getNumero)
+                .sorted()
+                .toList();
+        assertEquals(3, revisiot.size());
+
+        KoulutuksenOsaDto versio = (KoulutuksenOsaDto) perusteenOsaService.getVersio(koulutuksenOsa.getId(), revisiot.get(1));
+        assertEquals(2, versio.getTavoiteryhmat().size());
+        assertEquals("Ensimmäinen", versio.getTavoiteryhmat().get(0).getOtsikko().get(Kieli.FI));
+        assertEquals("Toinen", versio.getTavoiteryhmat().get(1).getOtsikko().get(Kieli.FI));
+        assertEquals("Tavoite 2", versio.getTavoiteryhmat().get(1).getTavoitteet().get(0).get(Kieli.FI));
+
+        versio = (KoulutuksenOsaDto) perusteenOsaService.getVersio(koulutuksenOsa.getId(), revisiot.get(2));
+        assertEquals(1, versio.getTavoiteryhmat().size());
+        assertEquals("Muokattu", versio.getTavoiteryhmat().get(0).getOtsikko().get(Kieli.FI));
+
+        perusteenOsaService.unlock(koulutuksenOsa.getId());
         endTransaction();
     }
 

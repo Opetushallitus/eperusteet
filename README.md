@@ -142,11 +142,6 @@ Päivitä OpenAPI-spesifikaatio:
 ./generate-openapi.sh
 ```
 
-ExternalController-rajapintojen muutoksien jälkeen:
-```bash
-./generate-openapi.sh ext
-```
-
 Generoitu dokumentaatio löytyy repon juuren `generated/`-kansiosta.
 
 ### 3.5. IDE setup

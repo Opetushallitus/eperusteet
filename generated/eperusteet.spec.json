@@ -11627,7 +11627,7 @@
                   "type" : "array",
                   "items" : {
                     "type" : "string",
-                    "enum" : [ "koulutustyyppi_1", "koulutustyyppi_2", "koulutustyyppi_5", "koulutustyyppi_6", "koulutustyyppi_11", "koulutustyyppi_12", "koulutustyyppi_14", "koulutustyyppi_15", "koulutustyyppi_16", "koulutustyyppi_17", "koulutustyyppi_18", "koulutustyyppi_20", "koulutustyyppi_22", "koulutustyyppi_23", "koulutustyyppi_999907", "koulutustyyppi_10", "koulutustyyppi_30", "koulutustyyppi_31", "koulutustyyppi_35", "koulutustyyppi_40", "koulutustyyppi_500", "koulutustyyppi_muu" ]
+                    "enum" : [ "koulutustyyppi_1", "koulutustyyppi_2", "koulutustyyppi_5", "koulutustyyppi_6", "koulutustyyppi_11", "koulutustyyppi_12", "koulutustyyppi_14", "koulutustyyppi_15", "koulutustyyppi_16", "koulutustyyppi_17", "koulutustyyppi_18", "koulutustyyppi_20", "koulutustyyppi_22", "koulutustyyppi_23", "koulutustyyppi_999907", "koulutustyyppi_10", "koulutustyyppi_30", "koulutustyyppi_31", "koulutustyyppi_35", "koulutustyyppi_40", "koulutustyyppi_32", "koulutustyyppi_500", "koulutustyyppi_muu" ]
                   }
                 }
               }
@@ -15560,8 +15560,7 @@
             "type" : "integer",
             "format" : "int32"
           }
-        },
-        "description" : "Tutkinnon osan lisätarkennukset"
+        }
       },
       "PerusteRakenneOsa" : {
         "type" : "object",
@@ -16472,7 +16471,7 @@
           },
           "koulutusOsanKoulutustyyppi" : {
             "type" : "string",
-            "enum" : [ "TUTKINTOKOULUTUKSEENVALMENTAVA", "PERUSOPETUS", "LUKIOKOULUTUS", "AMMATILLINENKOULUTUS" ]
+            "enum" : [ "TUTKINTOKOULUTUKSEENVALMENTAVA", "TELMA", "PERUSOPETUS", "LUKIOKOULUTUS", "AMMATILLINENKOULUTUS" ]
           },
           "koulutusOsanTyyppi" : {
             "type" : "string",
@@ -16497,6 +16496,12 @@
               "additionalProperties" : {
                 "type" : "string"
               }
+            }
+          },
+          "tavoiteryhmat" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/KoulutuksenOsaTavoiteRyhmaDto"
             }
           },
           "keskeinenSisalto" : {
@@ -16525,7 +16530,31 @@
             "type" : "string"
           }
         },
-        "description" : "Tutkintoon valmentavan koulutuksen (TUVA) koulutuksen osat."
+        "description" : "TUVA- ja TELMA-koulutusten osat."
+      },
+      "KoulutuksenOsaTavoiteRyhmaDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "otsikko" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "tavoitteet" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "additionalProperties" : {
+                "type" : "string"
+              }
+            }
+          }
+        }
       },
       "Laaja" : {
         "type" : "object",
@@ -18594,7 +18623,7 @@
             "type" : "array",
             "items" : {
               "type" : "string",
-              "enum" : [ "PERUSTUTKINTO", "LUKIOKOULUTUS", "TELMA", "LISAOPETUS", "AMMATTITUTKINTO", "ERIKOISAMMATTITUTKINTO", "AIKUISTENLUKIOKOULUTUS", "ESIOPETUS", "PERUSOPETUS", "AIKUISTENPERUSOPETUS", "VALMA", "VARHAISKASVATUS", "PERUSOPETUSVALMISTAVA", "LUKIOVALMISTAVAKOULUTUS", "TPO", "VAPAASIVISTYSTYO", "MAAHANMUUTTAJIENKOTOUTUMISKOULUTUS", "LUKUTAITOKOULUTUS", "VAPAASIVISTYSTYOLUKUTAITO", "TUTKINTOONVALMENTAVA", "KIELIKAANTAJATUTKINTO", "MUU_KOULUTUS" ]
+              "enum" : [ "PERUSTUTKINTO", "LUKIOKOULUTUS", "TELMA", "LISAOPETUS", "AMMATTITUTKINTO", "ERIKOISAMMATTITUTKINTO", "AIKUISTENLUKIOKOULUTUS", "ESIOPETUS", "PERUSOPETUS", "AIKUISTENPERUSOPETUS", "VALMA", "VARHAISKASVATUS", "PERUSOPETUSVALMISTAVA", "LUKIOVALMISTAVAKOULUTUS", "TPO", "VAPAASIVISTYSTYO", "MAAHANMUUTTAJIENKOTOUTUMISKOULUTUS", "LUKUTAITOKOULUTUS", "VAPAASIVISTYSTYOLUKUTAITO", "TUTKINTOONVALMENTAVA", "TELMA_VALMENTAVA", "KIELIKAANTAJATUTKINTO", "MUU_KOULUTUS" ]
             }
           },
           "osaamistasonKriteerit" : {
@@ -18697,7 +18726,7 @@
             "type" : "array",
             "items" : {
               "type" : "string",
-              "enum" : [ "PERUSTUTKINTO", "LUKIOKOULUTUS", "TELMA", "LISAOPETUS", "AMMATTITUTKINTO", "ERIKOISAMMATTITUTKINTO", "AIKUISTENLUKIOKOULUTUS", "ESIOPETUS", "PERUSOPETUS", "AIKUISTENPERUSOPETUS", "VALMA", "VARHAISKASVATUS", "PERUSOPETUSVALMISTAVA", "LUKIOVALMISTAVAKOULUTUS", "TPO", "VAPAASIVISTYSTYO", "MAAHANMUUTTAJIENKOTOUTUMISKOULUTUS", "LUKUTAITOKOULUTUS", "VAPAASIVISTYSTYOLUKUTAITO", "TUTKINTOONVALMENTAVA", "KIELIKAANTAJATUTKINTO", "MUU_KOULUTUS" ]
+              "enum" : [ "PERUSTUTKINTO", "LUKIOKOULUTUS", "TELMA", "LISAOPETUS", "AMMATTITUTKINTO", "ERIKOISAMMATTITUTKINTO", "AIKUISTENLUKIOKOULUTUS", "ESIOPETUS", "PERUSOPETUS", "AIKUISTENPERUSOPETUS", "VALMA", "VARHAISKASVATUS", "PERUSOPETUSVALMISTAVA", "LUKIOVALMISTAVAKOULUTUS", "TPO", "VAPAASIVISTYSTYO", "MAAHANMUUTTAJIENKOTOUTUMISKOULUTUS", "LUKUTAITOKOULUTUS", "VAPAASIVISTYSTYOLUKUTAITO", "TUTKINTOONVALMENTAVA", "TELMA_VALMENTAVA", "KIELIKAANTAJATUTKINTO", "MUU_KOULUTUS" ]
             }
           },
           "perusteet" : {
@@ -18773,7 +18802,7 @@
             "type" : "array",
             "items" : {
               "type" : "string",
-              "enum" : [ "PERUSTUTKINTO", "LUKIOKOULUTUS", "TELMA", "LISAOPETUS", "AMMATTITUTKINTO", "ERIKOISAMMATTITUTKINTO", "AIKUISTENLUKIOKOULUTUS", "ESIOPETUS", "PERUSOPETUS", "AIKUISTENPERUSOPETUS", "VALMA", "VARHAISKASVATUS", "PERUSOPETUSVALMISTAVA", "LUKIOVALMISTAVAKOULUTUS", "TPO", "VAPAASIVISTYSTYO", "MAAHANMUUTTAJIENKOTOUTUMISKOULUTUS", "LUKUTAITOKOULUTUS", "VAPAASIVISTYSTYOLUKUTAITO", "TUTKINTOONVALMENTAVA", "KIELIKAANTAJATUTKINTO", "MUU_KOULUTUS" ]
+              "enum" : [ "PERUSTUTKINTO", "LUKIOKOULUTUS", "TELMA", "LISAOPETUS", "AMMATTITUTKINTO", "ERIKOISAMMATTITUTKINTO", "AIKUISTENLUKIOKOULUTUS", "ESIOPETUS", "PERUSOPETUS", "AIKUISTENPERUSOPETUS", "VALMA", "VARHAISKASVATUS", "PERUSOPETUSVALMISTAVA", "LUKIOVALMISTAVAKOULUTUS", "TPO", "VAPAASIVISTYSTYO", "MAAHANMUUTTAJIENKOTOUTUMISKOULUTUS", "LUKUTAITOKOULUTUS", "VAPAASIVISTYSTYOLUKUTAITO", "TUTKINTOONVALMENTAVA", "TELMA_VALMENTAVA", "KIELIKAANTAJATUTKINTO", "MUU_KOULUTUS" ]
             }
           },
           "perusteet" : {
@@ -19671,7 +19700,7 @@
             "items" : {
               "type" : "string",
               "description" : "Koulutustyypit, joihin opas liittyy. Kenttä puuttuu, jos peruste ei ole opas.",
-              "enum" : [ "PERUSTUTKINTO", "LUKIOKOULUTUS", "TELMA", "LISAOPETUS", "AMMATTITUTKINTO", "ERIKOISAMMATTITUTKINTO", "AIKUISTENLUKIOKOULUTUS", "ESIOPETUS", "PERUSOPETUS", "AIKUISTENPERUSOPETUS", "VALMA", "VARHAISKASVATUS", "PERUSOPETUSVALMISTAVA", "LUKIOVALMISTAVAKOULUTUS", "TPO", "VAPAASIVISTYSTYO", "MAAHANMUUTTAJIENKOTOUTUMISKOULUTUS", "LUKUTAITOKOULUTUS", "VAPAASIVISTYSTYOLUKUTAITO", "TUTKINTOONVALMENTAVA", "KIELIKAANTAJATUTKINTO", "MUU_KOULUTUS" ]
+              "enum" : [ "PERUSTUTKINTO", "LUKIOKOULUTUS", "TELMA", "LISAOPETUS", "AMMATTITUTKINTO", "ERIKOISAMMATTITUTKINTO", "AIKUISTENLUKIOKOULUTUS", "ESIOPETUS", "PERUSOPETUS", "AIKUISTENPERUSOPETUS", "VALMA", "VARHAISKASVATUS", "PERUSOPETUSVALMISTAVA", "LUKIOVALMISTAVAKOULUTUS", "TPO", "VAPAASIVISTYSTYO", "MAAHANMUUTTAJIENKOTOUTUMISKOULUTUS", "LUKUTAITOKOULUTUS", "VAPAASIVISTYSTYOLUKUTAITO", "TUTKINTOONVALMENTAVA", "TELMA_VALMENTAVA", "KIELIKAANTAJATUTKINTO", "MUU_KOULUTUS" ]
             }
           },
           "perusteenAikataulut" : {
@@ -19991,7 +20020,7 @@
             "items" : {
               "type" : "string",
               "description" : "Koulutustyypit, joihin opas liittyy. Kenttä puuttuu, jos peruste ei ole opas.",
-              "enum" : [ "PERUSTUTKINTO", "LUKIOKOULUTUS", "TELMA", "LISAOPETUS", "AMMATTITUTKINTO", "ERIKOISAMMATTITUTKINTO", "AIKUISTENLUKIOKOULUTUS", "ESIOPETUS", "PERUSOPETUS", "AIKUISTENPERUSOPETUS", "VALMA", "VARHAISKASVATUS", "PERUSOPETUSVALMISTAVA", "LUKIOVALMISTAVAKOULUTUS", "TPO", "VAPAASIVISTYSTYO", "MAAHANMUUTTAJIENKOTOUTUMISKOULUTUS", "LUKUTAITOKOULUTUS", "VAPAASIVISTYSTYOLUKUTAITO", "TUTKINTOONVALMENTAVA", "KIELIKAANTAJATUTKINTO", "MUU_KOULUTUS" ]
+              "enum" : [ "PERUSTUTKINTO", "LUKIOKOULUTUS", "TELMA", "LISAOPETUS", "AMMATTITUTKINTO", "ERIKOISAMMATTITUTKINTO", "AIKUISTENLUKIOKOULUTUS", "ESIOPETUS", "PERUSOPETUS", "AIKUISTENPERUSOPETUS", "VALMA", "VARHAISKASVATUS", "PERUSOPETUSVALMISTAVA", "LUKIOVALMISTAVAKOULUTUS", "TPO", "VAPAASIVISTYSTYO", "MAAHANMUUTTAJIENKOTOUTUMISKOULUTUS", "LUKUTAITOKOULUTUS", "VAPAASIVISTYSTYOLUKUTAITO", "TUTKINTOONVALMENTAVA", "TELMA_VALMENTAVA", "KIELIKAANTAJATUTKINTO", "MUU_KOULUTUS" ]
             }
           },
           "perusteenAikataulut" : {
@@ -20493,6 +20522,12 @@
           "perusteenOsa" : {
             "$ref" : "#/components/schemas/Suppea"
           },
+          "lapset" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Suppea"
+            }
+          },
           "_perusteenOsa" : {
             "type" : "object"
           }
@@ -20661,6 +20696,13 @@
           "muokattu" : {
             "type" : "string",
             "format" : "date-time"
+          },
+          "oppimaarat" : {
+            "uniqueItems" : true,
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OppiaineSuppeaDto"
+            }
           },
           "koodiArvo" : {
             "type" : "string"
@@ -21507,7 +21549,7 @@
             "type" : "array",
             "items" : {
               "type" : "string",
-              "enum" : [ "PERUSTUTKINTO", "LUKIOKOULUTUS", "TELMA", "LISAOPETUS", "AMMATTITUTKINTO", "ERIKOISAMMATTITUTKINTO", "AIKUISTENLUKIOKOULUTUS", "ESIOPETUS", "PERUSOPETUS", "AIKUISTENPERUSOPETUS", "VALMA", "VARHAISKASVATUS", "PERUSOPETUSVALMISTAVA", "LUKIOVALMISTAVAKOULUTUS", "TPO", "VAPAASIVISTYSTYO", "MAAHANMUUTTAJIENKOTOUTUMISKOULUTUS", "LUKUTAITOKOULUTUS", "VAPAASIVISTYSTYOLUKUTAITO", "TUTKINTOONVALMENTAVA", "KIELIKAANTAJATUTKINTO", "MUU_KOULUTUS" ]
+              "enum" : [ "PERUSTUTKINTO", "LUKIOKOULUTUS", "TELMA", "LISAOPETUS", "AMMATTITUTKINTO", "ERIKOISAMMATTITUTKINTO", "AIKUISTENLUKIOKOULUTUS", "ESIOPETUS", "PERUSOPETUS", "AIKUISTENPERUSOPETUS", "VALMA", "VARHAISKASVATUS", "PERUSOPETUSVALMISTAVA", "LUKIOVALMISTAVAKOULUTUS", "TPO", "VAPAASIVISTYSTYO", "MAAHANMUUTTAJIENKOTOUTUMISKOULUTUS", "LUKUTAITOKOULUTUS", "VAPAASIVISTYSTYOLUKUTAITO", "TUTKINTOONVALMENTAVA", "TELMA_VALMENTAVA", "KIELIKAANTAJATUTKINTO", "MUU_KOULUTUS" ]
             }
           },
           "lokalisoituNimi" : {
@@ -21845,6 +21887,10 @@
       "PageableObject" : {
         "type" : "object",
         "properties" : {
+          "offset" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
           "paged" : {
             "type" : "boolean"
           },
@@ -21855,10 +21901,6 @@
           "pageSize" : {
             "type" : "integer",
             "format" : "int32"
-          },
-          "offset" : {
-            "type" : "integer",
-            "format" : "int64"
           },
           "sort" : {
             "$ref" : "#/components/schemas/SortObject"
@@ -21871,10 +21913,10 @@
       "SortObject" : {
         "type" : "object",
         "properties" : {
-          "sorted" : {
+          "empty" : {
             "type" : "boolean"
           },
-          "empty" : {
+          "sorted" : {
             "type" : "boolean"
           },
           "unsorted" : {
@@ -22151,7 +22193,7 @@
             "type" : "array",
             "items" : {
               "type" : "string",
-              "enum" : [ "PERUSTUTKINTO", "LUKIOKOULUTUS", "TELMA", "LISAOPETUS", "AMMATTITUTKINTO", "ERIKOISAMMATTITUTKINTO", "AIKUISTENLUKIOKOULUTUS", "ESIOPETUS", "PERUSOPETUS", "AIKUISTENPERUSOPETUS", "VALMA", "VARHAISKASVATUS", "PERUSOPETUSVALMISTAVA", "LUKIOVALMISTAVAKOULUTUS", "TPO", "VAPAASIVISTYSTYO", "MAAHANMUUTTAJIENKOTOUTUMISKOULUTUS", "LUKUTAITOKOULUTUS", "VAPAASIVISTYSTYOLUKUTAITO", "TUTKINTOONVALMENTAVA", "KIELIKAANTAJATUTKINTO", "MUU_KOULUTUS" ]
+              "enum" : [ "PERUSTUTKINTO", "LUKIOKOULUTUS", "TELMA", "LISAOPETUS", "AMMATTITUTKINTO", "ERIKOISAMMATTITUTKINTO", "AIKUISTENLUKIOKOULUTUS", "ESIOPETUS", "PERUSOPETUS", "AIKUISTENPERUSOPETUS", "VALMA", "VARHAISKASVATUS", "PERUSOPETUSVALMISTAVA", "LUKIOVALMISTAVAKOULUTUS", "TPO", "VAPAASIVISTYSTYO", "MAAHANMUUTTAJIENKOTOUTUMISKOULUTUS", "LUKUTAITOKOULUTUS", "VAPAASIVISTYSTYOLUKUTAITO", "TUTKINTOONVALMENTAVA", "TELMA_VALMENTAVA", "KIELIKAANTAJATUTKINTO", "MUU_KOULUTUS" ]
             }
           },
           "osaamistasonKriteerit" : {
@@ -22957,7 +22999,7 @@
             "items" : {
               "type" : "string",
               "description" : "Koulutustyypit, joihin opas liittyy. Kenttä puuttuu, jos peruste ei ole opas.",
-              "enum" : [ "PERUSTUTKINTO", "LUKIOKOULUTUS", "TELMA", "LISAOPETUS", "AMMATTITUTKINTO", "ERIKOISAMMATTITUTKINTO", "AIKUISTENLUKIOKOULUTUS", "ESIOPETUS", "PERUSOPETUS", "AIKUISTENPERUSOPETUS", "VALMA", "VARHAISKASVATUS", "PERUSOPETUSVALMISTAVA", "LUKIOVALMISTAVAKOULUTUS", "TPO", "VAPAASIVISTYSTYO", "MAAHANMUUTTAJIENKOTOUTUMISKOULUTUS", "LUKUTAITOKOULUTUS", "VAPAASIVISTYSTYOLUKUTAITO", "TUTKINTOONVALMENTAVA", "KIELIKAANTAJATUTKINTO", "MUU_KOULUTUS" ]
+              "enum" : [ "PERUSTUTKINTO", "LUKIOKOULUTUS", "TELMA", "LISAOPETUS", "AMMATTITUTKINTO", "ERIKOISAMMATTITUTKINTO", "AIKUISTENLUKIOKOULUTUS", "ESIOPETUS", "PERUSOPETUS", "AIKUISTENPERUSOPETUS", "VALMA", "VARHAISKASVATUS", "PERUSOPETUSVALMISTAVA", "LUKIOVALMISTAVAKOULUTUS", "TPO", "VAPAASIVISTYSTYO", "MAAHANMUUTTAJIENKOTOUTUMISKOULUTUS", "LUKUTAITOKOULUTUS", "VAPAASIVISTYSTYOLUKUTAITO", "TUTKINTOONVALMENTAVA", "TELMA_VALMENTAVA", "KIELIKAANTAJATUTKINTO", "MUU_KOULUTUS" ]
             }
           },
           "perusteenAikataulut" : {
@@ -23305,8 +23347,6 @@
             "oneOf" : [ {
               "$ref" : "#/components/schemas/Laaja"
             }, {
-              "$ref" : "#/components/schemas/AihekokonaisuudetLaajaDto"
-            }, {
               "$ref" : "#/components/schemas/KaantajaAihealueDto"
             }, {
               "$ref" : "#/components/schemas/KaantajaKielitaitoDto"
@@ -23325,11 +23365,7 @@
             }, {
               "$ref" : "#/components/schemas/KotoOpintoDto"
             }, {
-              "$ref" : "#/components/schemas/KoulutuksenOsaDto"
-            }, {
               "$ref" : "#/components/schemas/LukioOpetussuunnitelmaRakenneLaajaDto"
-            }, {
-              "$ref" : "#/components/schemas/OpetuksenYleisetTavoitteetLaajaDto"
             }, {
               "$ref" : "#/components/schemas/OpintokokonaisuusDto"
             }, {
@@ -23374,8 +23410,6 @@
             "oneOf" : [ {
               "$ref" : "#/components/schemas/Laaja"
             }, {
-              "$ref" : "#/components/schemas/AihekokonaisuudetLaajaDto"
-            }, {
               "$ref" : "#/components/schemas/KaantajaAihealueDto"
             }, {
               "$ref" : "#/components/schemas/KaantajaKielitaitoDto"
@@ -23394,11 +23428,7 @@
             }, {
               "$ref" : "#/components/schemas/KotoOpintoDto"
             }, {
-              "$ref" : "#/components/schemas/KoulutuksenOsaDto"
-            }, {
               "$ref" : "#/components/schemas/LukioOpetussuunnitelmaRakenneLaajaDto"
-            }, {
-              "$ref" : "#/components/schemas/OpetuksenYleisetTavoitteetLaajaDto"
             }, {
               "$ref" : "#/components/schemas/OpintokokonaisuusDto"
             }, {
@@ -23427,8 +23457,6 @@
             "oneOf" : [ {
               "$ref" : "#/components/schemas/Laaja"
             }, {
-              "$ref" : "#/components/schemas/AihekokonaisuudetLaajaDto"
-            }, {
               "$ref" : "#/components/schemas/KaantajaAihealueDto"
             }, {
               "$ref" : "#/components/schemas/KaantajaKielitaitoDto"
@@ -23447,11 +23475,7 @@
             }, {
               "$ref" : "#/components/schemas/KotoOpintoDto"
             }, {
-              "$ref" : "#/components/schemas/KoulutuksenOsaDto"
-            }, {
               "$ref" : "#/components/schemas/LukioOpetussuunnitelmaRakenneLaajaDto"
-            }, {
-              "$ref" : "#/components/schemas/OpetuksenYleisetTavoitteetLaajaDto"
             }, {
               "$ref" : "#/components/schemas/OpintokokonaisuusDto"
             }, {
@@ -23600,8 +23624,6 @@
             "oneOf" : [ {
               "$ref" : "#/components/schemas/Laaja"
             }, {
-              "$ref" : "#/components/schemas/AihekokonaisuudetLaajaDto"
-            }, {
               "$ref" : "#/components/schemas/KaantajaAihealueDto"
             }, {
               "$ref" : "#/components/schemas/KaantajaKielitaitoDto"
@@ -23620,11 +23642,7 @@
             }, {
               "$ref" : "#/components/schemas/KotoOpintoDto"
             }, {
-              "$ref" : "#/components/schemas/KoulutuksenOsaDto"
-            }, {
               "$ref" : "#/components/schemas/LukioOpetussuunnitelmaRakenneLaajaDto"
-            }, {
-              "$ref" : "#/components/schemas/OpetuksenYleisetTavoitteetLaajaDto"
             }, {
               "$ref" : "#/components/schemas/OpintokokonaisuusDto"
             }, {
@@ -23662,8 +23680,6 @@
             "oneOf" : [ {
               "$ref" : "#/components/schemas/Laaja"
             }, {
-              "$ref" : "#/components/schemas/AihekokonaisuudetLaajaDto"
-            }, {
               "$ref" : "#/components/schemas/KaantajaAihealueDto"
             }, {
               "$ref" : "#/components/schemas/KaantajaKielitaitoDto"
@@ -23682,11 +23698,7 @@
             }, {
               "$ref" : "#/components/schemas/KotoOpintoDto"
             }, {
-              "$ref" : "#/components/schemas/KoulutuksenOsaDto"
-            }, {
               "$ref" : "#/components/schemas/LukioOpetussuunnitelmaRakenneLaajaDto"
-            }, {
-              "$ref" : "#/components/schemas/OpetuksenYleisetTavoitteetLaajaDto"
             }, {
               "$ref" : "#/components/schemas/OpintokokonaisuusDto"
             }, {
@@ -23735,8 +23747,6 @@
             }, {
               "$ref" : "#/components/schemas/KotoOpintoDto"
             }, {
-              "$ref" : "#/components/schemas/KoulutuksenOsaDto"
-            }, {
               "$ref" : "#/components/schemas/LukioOpetussuunnitelmaRakenneLaajaDto"
             }, {
               "$ref" : "#/components/schemas/OpetuksenYleisetTavoitteetLaajaDto"
@@ -23781,8 +23791,6 @@
             "oneOf" : [ {
               "$ref" : "#/components/schemas/Laaja"
             }, {
-              "$ref" : "#/components/schemas/AihekokonaisuudetLaajaDto"
-            }, {
               "$ref" : "#/components/schemas/KaantajaAihealueDto"
             }, {
               "$ref" : "#/components/schemas/KaantajaKielitaitoDto"
@@ -23801,11 +23809,7 @@
             }, {
               "$ref" : "#/components/schemas/KotoOpintoDto"
             }, {
-              "$ref" : "#/components/schemas/KoulutuksenOsaDto"
-            }, {
               "$ref" : "#/components/schemas/LukioOpetussuunnitelmaRakenneLaajaDto"
-            }, {
-              "$ref" : "#/components/schemas/OpetuksenYleisetTavoitteetLaajaDto"
             }, {
               "$ref" : "#/components/schemas/OpintokokonaisuusDto"
             }, {
@@ -23838,8 +23842,6 @@
             "oneOf" : [ {
               "$ref" : "#/components/schemas/Laaja"
             }, {
-              "$ref" : "#/components/schemas/AihekokonaisuudetLaajaDto"
-            }, {
               "$ref" : "#/components/schemas/KaantajaAihealueDto"
             }, {
               "$ref" : "#/components/schemas/KaantajaKielitaitoDto"
@@ -23858,11 +23860,7 @@
             }, {
               "$ref" : "#/components/schemas/KotoOpintoDto"
             }, {
-              "$ref" : "#/components/schemas/KoulutuksenOsaDto"
-            }, {
               "$ref" : "#/components/schemas/LukioOpetussuunnitelmaRakenneLaajaDto"
-            }, {
-              "$ref" : "#/components/schemas/OpetuksenYleisetTavoitteetLaajaDto"
             }, {
               "$ref" : "#/components/schemas/OpintokokonaisuusDto"
             }, {
@@ -24000,8 +23998,6 @@
               "$ref" : "#/components/schemas/KotoLaajaAlainenOsaaminenDto"
             }, {
               "$ref" : "#/components/schemas/KotoOpintoDto"
-            }, {
-              "$ref" : "#/components/schemas/KoulutuksenOsaDto"
             }, {
               "$ref" : "#/components/schemas/LukioOpetussuunnitelmaRakenneLaajaDto"
             }, {
@@ -24214,7 +24210,7 @@
             "items" : {
               "type" : "string",
               "description" : "Koulutustyypit, joihin opas liittyy. Kenttä puuttuu, jos peruste ei ole opas.",
-              "enum" : [ "PERUSTUTKINTO", "LUKIOKOULUTUS", "TELMA", "LISAOPETUS", "AMMATTITUTKINTO", "ERIKOISAMMATTITUTKINTO", "AIKUISTENLUKIOKOULUTUS", "ESIOPETUS", "PERUSOPETUS", "AIKUISTENPERUSOPETUS", "VALMA", "VARHAISKASVATUS", "PERUSOPETUSVALMISTAVA", "LUKIOVALMISTAVAKOULUTUS", "TPO", "VAPAASIVISTYSTYO", "MAAHANMUUTTAJIENKOTOUTUMISKOULUTUS", "LUKUTAITOKOULUTUS", "VAPAASIVISTYSTYOLUKUTAITO", "TUTKINTOONVALMENTAVA", "KIELIKAANTAJATUTKINTO", "MUU_KOULUTUS" ]
+              "enum" : [ "PERUSTUTKINTO", "LUKIOKOULUTUS", "TELMA", "LISAOPETUS", "AMMATTITUTKINTO", "ERIKOISAMMATTITUTKINTO", "AIKUISTENLUKIOKOULUTUS", "ESIOPETUS", "PERUSOPETUS", "AIKUISTENPERUSOPETUS", "VALMA", "VARHAISKASVATUS", "PERUSOPETUSVALMISTAVA", "LUKIOVALMISTAVAKOULUTUS", "TPO", "VAPAASIVISTYSTYO", "MAAHANMUUTTAJIENKOTOUTUMISKOULUTUS", "LUKUTAITOKOULUTUS", "VAPAASIVISTYSTYOLUKUTAITO", "TUTKINTOONVALMENTAVA", "TELMA_VALMENTAVA", "KIELIKAANTAJATUTKINTO", "MUU_KOULUTUS" ]
             }
           },
           "perusteenAikataulut" : {
@@ -24268,7 +24264,7 @@
           },
           "koulutuksenOsat" : {
             "type" : "array",
-            "description" : "Tutkintoon valmentavan koulutuksen (TUVA) koulutuksen osat.",
+            "description" : "TUVA- ja TELMA-koulutusten osat.",
             "items" : {
               "$ref" : "#/components/schemas/KoulutuksenOsaDto"
             }
@@ -24312,6 +24308,9 @@
           },
           "lukutaitokoulutus" : {
             "$ref" : "#/components/schemas/LukutaitokoulutusSisaltoDto"
+          },
+          "telmavalmentava" : {
+            "$ref" : "#/components/schemas/TelmaValmentavaSisaltoDto"
           },
           "opas" : {
             "$ref" : "#/components/schemas/OpasSisaltoDto"
@@ -24406,8 +24405,6 @@
             "oneOf" : [ {
               "$ref" : "#/components/schemas/Laaja"
             }, {
-              "$ref" : "#/components/schemas/AihekokonaisuudetLaajaDto"
-            }, {
               "$ref" : "#/components/schemas/KaantajaAihealueDto"
             }, {
               "$ref" : "#/components/schemas/KaantajaKielitaitoDto"
@@ -24426,11 +24423,7 @@
             }, {
               "$ref" : "#/components/schemas/KotoOpintoDto"
             }, {
-              "$ref" : "#/components/schemas/KoulutuksenOsaDto"
-            }, {
               "$ref" : "#/components/schemas/LukioOpetussuunnitelmaRakenneLaajaDto"
-            }, {
-              "$ref" : "#/components/schemas/OpetuksenYleisetTavoitteetLaajaDto"
             }, {
               "$ref" : "#/components/schemas/OpintokokonaisuusDto"
             }, {
@@ -24451,6 +24444,57 @@
           }
         },
         "description" : "Taiteen perusopetuksen perusteen sisältörakenne."
+      },
+      "TelmaValmentavaSisaltoDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "sisalto" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/Laaja"
+            }, {
+              "$ref" : "#/components/schemas/KaantajaAihealueDto"
+            }, {
+              "$ref" : "#/components/schemas/KaantajaKielitaitoDto"
+            }, {
+              "$ref" : "#/components/schemas/KaantajaTaitoDto"
+            }, {
+              "$ref" : "#/components/schemas/KaantajaTaitotasoasteikkoDto"
+            }, {
+              "$ref" : "#/components/schemas/KaantajaTaitotasokuvausDto"
+            }, {
+              "$ref" : "#/components/schemas/KaantajaTodistusmalliDto"
+            }, {
+              "$ref" : "#/components/schemas/KotoKielitaitotasoDto"
+            }, {
+              "$ref" : "#/components/schemas/KotoLaajaAlainenOsaaminenDto"
+            }, {
+              "$ref" : "#/components/schemas/KotoOpintoDto"
+            }, {
+              "$ref" : "#/components/schemas/LukioOpetussuunnitelmaRakenneLaajaDto"
+            }, {
+              "$ref" : "#/components/schemas/OpintokokonaisuusDto"
+            }, {
+              "$ref" : "#/components/schemas/OsaamiskokonaisuusDto"
+            }, {
+              "$ref" : "#/components/schemas/OsaamiskokonaisuusPaaAlueDto"
+            }, {
+              "$ref" : "#/components/schemas/TaiteenalaDto"
+            }, {
+              "$ref" : "#/components/schemas/TavoitesisaltoalueDto"
+            }, {
+              "$ref" : "#/components/schemas/TekstiKappaleDto"
+            }, {
+              "$ref" : "#/components/schemas/TutkinnonOsaDto"
+            }, {
+              "$ref" : "#/components/schemas/TuvaLaajaAlainenOsaaminenDto"
+            } ]
+          }
+        },
+        "description" : "Telma valmentavan koulutuksen perusteen sisältörakenne."
       },
       "TutkinnonOsaViiteSuppeaDto" : {
         "type" : "object",
@@ -24485,8 +24529,6 @@
             "oneOf" : [ {
               "$ref" : "#/components/schemas/Laaja"
             }, {
-              "$ref" : "#/components/schemas/AihekokonaisuudetLaajaDto"
-            }, {
               "$ref" : "#/components/schemas/KaantajaAihealueDto"
             }, {
               "$ref" : "#/components/schemas/KaantajaKielitaitoDto"
@@ -24505,11 +24547,7 @@
             }, {
               "$ref" : "#/components/schemas/KotoOpintoDto"
             }, {
-              "$ref" : "#/components/schemas/KoulutuksenOsaDto"
-            }, {
               "$ref" : "#/components/schemas/LukioOpetussuunnitelmaRakenneLaajaDto"
-            }, {
-              "$ref" : "#/components/schemas/OpetuksenYleisetTavoitteetLaajaDto"
             }, {
               "$ref" : "#/components/schemas/OpintokokonaisuusDto"
             }, {
@@ -24542,8 +24580,6 @@
             "oneOf" : [ {
               "$ref" : "#/components/schemas/Laaja"
             }, {
-              "$ref" : "#/components/schemas/AihekokonaisuudetLaajaDto"
-            }, {
               "$ref" : "#/components/schemas/KaantajaAihealueDto"
             }, {
               "$ref" : "#/components/schemas/KaantajaKielitaitoDto"
@@ -24562,11 +24598,7 @@
             }, {
               "$ref" : "#/components/schemas/KotoOpintoDto"
             }, {
-              "$ref" : "#/components/schemas/KoulutuksenOsaDto"
-            }, {
               "$ref" : "#/components/schemas/LukioOpetussuunnitelmaRakenneLaajaDto"
-            }, {
-              "$ref" : "#/components/schemas/OpetuksenYleisetTavoitteetLaajaDto"
             }, {
               "$ref" : "#/components/schemas/OpintokokonaisuusDto"
             }, {
@@ -25081,7 +25113,7 @@
             "items" : {
               "type" : "string",
               "description" : "Koulutustyypit, joihin opas liittyy. Kenttä puuttuu, jos peruste ei ole opas.",
-              "enum" : [ "PERUSTUTKINTO", "LUKIOKOULUTUS", "TELMA", "LISAOPETUS", "AMMATTITUTKINTO", "ERIKOISAMMATTITUTKINTO", "AIKUISTENLUKIOKOULUTUS", "ESIOPETUS", "PERUSOPETUS", "AIKUISTENPERUSOPETUS", "VALMA", "VARHAISKASVATUS", "PERUSOPETUSVALMISTAVA", "LUKIOVALMISTAVAKOULUTUS", "TPO", "VAPAASIVISTYSTYO", "MAAHANMUUTTAJIENKOTOUTUMISKOULUTUS", "LUKUTAITOKOULUTUS", "VAPAASIVISTYSTYOLUKUTAITO", "TUTKINTOONVALMENTAVA", "KIELIKAANTAJATUTKINTO", "MUU_KOULUTUS" ]
+              "enum" : [ "PERUSTUTKINTO", "LUKIOKOULUTUS", "TELMA", "LISAOPETUS", "AMMATTITUTKINTO", "ERIKOISAMMATTITUTKINTO", "AIKUISTENLUKIOKOULUTUS", "ESIOPETUS", "PERUSOPETUS", "AIKUISTENPERUSOPETUS", "VALMA", "VARHAISKASVATUS", "PERUSOPETUSVALMISTAVA", "LUKIOVALMISTAVAKOULUTUS", "TPO", "VAPAASIVISTYSTYO", "MAAHANMUUTTAJIENKOTOUTUMISKOULUTUS", "LUKUTAITOKOULUTUS", "VAPAASIVISTYSTYOLUKUTAITO", "TUTKINTOONVALMENTAVA", "TELMA_VALMENTAVA", "KIELIKAANTAJATUTKINTO", "MUU_KOULUTUS" ]
             }
           },
           "perusteenAikataulut" : {
