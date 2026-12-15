@@ -5234,6 +5234,12 @@
           "otsikko" : {
             "$ref" : "#/components/schemas/KoodiDto"
           },
+          "tavoitteidenJohdanto" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
           "tavoitteet" : {
             "type" : "array",
             "items" : {
